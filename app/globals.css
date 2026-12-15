@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/*
+ * ZA ChargeX — light green theme.
+ * `lime` is sampled from the logo. Use it for fills (with ink text on top).
+ * Use `leaf` when green text sits on a light background (passes WCAG AA).
+ */
+@theme inline {
+  --color-lime: #3ddc2a;
+  --color-leaf: #1a7f12;
+  --color-pale: #c8f5b8;
+  --color-mint: #f1faec;
+  --color-mint-2: #e2f7d8;
+  --color-ink: #0b1a0d;
+  --color-muted: #4b5a4d;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: auto; /* Lenis handles smooth scrolling */
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+/* Lenis recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Large display type, Lusion style */
+.display {
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+
+/* Text that GSAP reveals stays hidden until its animation is set up (avoids a flash). */
+.reveal-pending {
+  visibility: hidden;
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgba(11, 26, 13, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(11, 26, 13, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal-pending {
+    visibility: visible;
+  }
+}
