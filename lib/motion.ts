@@ -41,6 +41,15 @@ export const setLenis = (l: Lenis | null) => {
 };
 export const getLenis = () => lenis;
 
+/** Brings something that just replaced a longer form back into view, below the menu. */
+export function scrollToResult(el: HTMLElement | null) {
+  if (!el) return;
+  const top = el.getBoundingClientRect().top;
+  if (top >= 120 && top < window.innerHeight / 2) return;
+  if (lenis) lenis.scrollTo(el, { offset: -160, duration: 0.8 });
+  else window.scrollBy({ top: top - 160 });
+}
+
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

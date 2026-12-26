@@ -53,7 +53,19 @@ function LeadView({ lead }: { lead: LeadDetail }) {
         text={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Badge value={lead.status} />
-            {lead.campaignTitle ? `Campaign: ${lead.campaignTitle}` : sourceLabel(lead.source)}, {dateTime(lead.createdAt)}
+            <span>
+              {lead.campaignTitle ? (
+                <>
+                  Campaign:{" "}
+                  <Link href={`/admin/campaigns/${lead.campaignId}`} className="text-leaf underline">
+                    {lead.campaignTitle}
+                  </Link>
+                </>
+              ) : (
+                sourceLabel(lead.source)
+              )}
+              , {dateTime(lead.createdAt)}
+            </span>
           </span>
         }
       >

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowRight, Calendar, Car, Check, ChevronDown, Info, LoaderCircle, Mail, MapPin, MessageSquare, Phone, PlugZap, RotateCcw, User } from "lucide-react";
 import { SITE, whatsappLink } from "@/lib/site";
-import { EASE } from "@/lib/motion";
+import { EASE, scrollToResult } from "@/lib/motion";
 import {
   AREAS,
   CHARGER_INTERESTS,
@@ -15,6 +15,7 @@ import {
   type BookingInput,
 } from "@/lib/booking";
 import { sendPublicForm, useSubmission } from "@/lib/public-form";
+import { Field, FieldError, inputClass } from "@/components/ui/PublicField";
 import Reveal from "@/components/ui/Reveal";
 import TextReveal from "@/components/motion/TextReveal";
 import Magnetic from "@/components/motion/Magnetic";
@@ -129,6 +130,7 @@ export default function BookingForm() {
               {status.kind === "sent" ? (
                 <motion.div
                   key="done"
+                  ref={scrollToResult}
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
@@ -174,7 +176,7 @@ export default function BookingForm() {
                     </label>
                   </div>
 
-                  <Field id="name" label="Full name" error={errors.name} icon={<User className="h-5 w-5" />} className="sm:col-span-2">
+                  <Field id="bk-name" label="Full name" error={errors.name} icon={<User className="h-5 w-5" />} className="sm:col-span-2">
                     <input
                       id="bk-name"
                       className={inputClass(!!errors.name)}
@@ -187,7 +189,7 @@ export default function BookingForm() {
                     />
                   </Field>
 
-                  <Field id="phone" label="Phone number" error={errors.phone} icon={<Phone className="h-5 w-5" />}>
+                  <Field id="bk-phone" label="Phone number" error={errors.phone} icon={<Phone className="h-5 w-5" />}>
                     <input
                       id="bk-phone"
                       type="tel"
@@ -202,7 +204,7 @@ export default function BookingForm() {
                     />
                   </Field>
 
-                  <Field id="email" label="Email" optional error={errors.email} icon={<Mail className="h-5 w-5" />}>
+                  <Field id="bk-email" label="Email" optional error={errors.email} icon={<Mail className="h-5 w-5" />}>
                     <input
                       id="bk-email"
                       type="email"
@@ -217,7 +219,7 @@ export default function BookingForm() {
                     />
                   </Field>
 
-                  <Field id="vehicle" label="Vehicle" error={errors.vehicle} icon={<Car className="h-5 w-5" />}>
+                  <Field id="bk-vehicle" label="Vehicle" error={errors.vehicle} icon={<Car className="h-5 w-5" />}>
                     <select
                       id="bk-vehicle"
                       className={`${inputClass(!!errors.vehicle)} appearance-none pr-10`}
@@ -234,7 +236,7 @@ export default function BookingForm() {
                     <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                   </Field>
 
-                  <Field id="deliveryDate" label="Delivery date" error={errors.deliveryDate} icon={<Calendar className="h-5 w-5" />}>
+                  <Field id="bk-deliveryDate" label="Delivery date" error={errors.deliveryDate} icon={<Calendar className="h-5 w-5" />}>
                     <input
                       id="bk-deliveryDate"
                       ref={dateRef}
@@ -294,7 +296,7 @@ export default function BookingForm() {
                     <FieldError id="bk-area-err" error={errors.area} />
                   </fieldset>
 
-                  <Field id="address" label="Address" optional error={errors.address} icon={<MapPin className="h-5 w-5" />} className="sm:col-span-2">
+                  <Field id="bk-address" label="Address" optional error={errors.address} icon={<MapPin className="h-5 w-5" />} className="sm:col-span-2">
                     <input
                       id="bk-address"
                       className={inputClass(!!errors.address)}
@@ -308,7 +310,7 @@ export default function BookingForm() {
                     />
                   </Field>
 
-                  <Field id="chargerInterest" label="Do you have a charger?" optional error={errors.chargerInterest} icon={<PlugZap className="h-5 w-5" />} className="sm:col-span-2">
+                  <Field id="bk-chargerInterest" label="Do you have a charger?" optional error={errors.chargerInterest} icon={<PlugZap className="h-5 w-5" />} className="sm:col-span-2">
                     <select
                       id="bk-chargerInterest"
                       className={`${inputClass(!!errors.chargerInterest)} appearance-none pr-10`}
@@ -325,7 +327,7 @@ export default function BookingForm() {
                     <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                   </Field>
 
-                  <Field id="message" label="Message" optional tall error={errors.message} icon={<MessageSquare className="h-5 w-5" />} className="sm:col-span-2">
+                  <Field id="bk-message" label="Message" optional tall error={errors.message} icon={<MessageSquare className="h-5 w-5" />} className="sm:col-span-2">
                     <textarea
                       id="bk-message"
                       rows={3}
@@ -395,64 +397,6 @@ export default function BookingForm() {
         </Reveal>
       </div>
     </section>
-  );
-}
-
-const inputClass = (invalid: boolean) =>
-  `w-full rounded-2xl border bg-mint/60 py-4 pl-12 pr-4 text-ink placeholder-ink/35 outline-none transition focus:bg-white focus:ring-4 ${
-    invalid ? "border-red-400 focus:ring-red-100" : "border-transparent focus:border-lime focus:ring-lime/20"
-  }`;
-
-function Field({
-  id,
-  label,
-  error,
-  icon,
-  optional,
-  tall,
-  className = "",
-  children,
-}: {
-  id: string;
-  label: string;
-  error?: string;
-  icon: React.ReactNode;
-  optional?: boolean;
-  /** Keeps the icon on the first line of a multi-line field. */
-  tall?: boolean;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={className}>
-      <label htmlFor={`bk-${id}`} className="mb-2 block text-sm font-medium text-ink/70">
-        {label}
-        {optional && <span className="font-normal text-muted"> (optional)</span>}
-      </label>
-      <div className="relative">
-        <span className={`pointer-events-none absolute left-4 z-10 text-muted ${tall ? "top-[1.15rem]" : "top-1/2 -translate-y-1/2"}`}>{icon}</span>
-        {children}
-      </div>
-      <FieldError id={`bk-${id}-err`} error={error} />
-    </div>
-  );
-}
-
-function FieldError({ id, error }: { id: string; error?: string }) {
-  return (
-    <AnimatePresence>
-      {error && (
-        <motion.p
-          id={id}
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          className="mt-1.5 text-sm text-red-600"
-        >
-          {error}
-        </motion.p>
-      )}
-    </AnimatePresence>
   );
 }
 

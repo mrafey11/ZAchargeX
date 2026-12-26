@@ -33,3 +33,6 @@ export function addDays(value: string, days: number) {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+/** A moment as a value for <input type="datetime-local">, in Pakistan time (always UTC+5). */
+export const localInput = (at: string | number) => new Date(new Date(at).getTime() + 5 * 3_600_000).toISOString().slice(0, 16);

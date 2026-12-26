@@ -209,3 +209,21 @@ export type AuditEntry = {
   before: Record<string, unknown> | null;
   after: Record<string, unknown> | null;
 };
+
+export type Placement = "top_banner" | "homepage_section" | "popup";
+
+export type Campaign = {
+  id: string;
+  title: string;
+  body: string;
+  buttonText: string;
+  slug: string;
+  url: string;
+  placement: Placement;
+  status: "draft" | "scheduled" | "active" | "paused" | "ended";
+  imageUrl: string | null;
+  startsAt: string;
+  endsAt: string;
+  createdAt: string;
+  stats: { views: number; clicks: number; leads: number; conversions: number };
+};

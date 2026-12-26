@@ -1,5 +1,5 @@
 import { sentence } from "./format";
-import type { LeadSource, LeadStatus } from "./types";
+import type { LeadSource, LeadStatus, Placement } from "./types";
 
 export const LEAD_STATUSES: LeadStatus[] = ["new", "contacted", "quoted", "won", "lost"];
 
@@ -16,6 +16,14 @@ export const sourceLabel = (source: LeadSource) => SOURCES[source];
 export const SOURCE_OPTIONS = Object.entries(SOURCES).map(([value, label]) => ({ value, label }));
 
 export const options = (values: readonly string[]) => values.map((value) => ({ value, label: sentence(value) }));
+
+const PLACEMENTS: Record<Placement, string> = {
+  top_banner: "Top banner",
+  homepage_section: "Homepage section",
+  popup: "Popup",
+};
+export const placementLabel = (placement: Placement) => PLACEMENTS[placement];
+export const PLACEMENT_OPTIONS = Object.entries(PLACEMENTS).map(([value, label]) => ({ value, label }));
 
 const METHODS: Record<string, string> = {
   cash: "Cash",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CampaignSection from "@/components/campaigns/CampaignSection";
 import Hero from "@/components/Hero";
 import ProblemSolution from "@/components/ProblemSolution";
 import HowItWorks from "@/components/HowItWorks";
@@ -13,6 +14,7 @@ export default function Home() {
   return (
     <main>
       <Hero />
+      <CampaignSection />
       <ProblemSolution />
       <HowItWorks />
       <Promises />

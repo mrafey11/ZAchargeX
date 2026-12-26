@@ -44,9 +44,9 @@ export default function Navbar() {
     <>
       <motion.header
         initial={{ y: -100 }}
-        animate={{ y: hidden ? -110 : 0 }}
+        animate={{ y: hidden ? -190 : 0 }}
         transition={{ duration: 0.6, ease: EASE }}
-        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-5 md:pt-4"
+        className="fixed inset-x-0 top-[var(--banner-height,0px)] z-50 px-3 pt-3 transition-[top] duration-500 md:px-5 md:pt-4"
       >
         <nav
           aria-label="Main"
@@ -130,7 +130,7 @@ export default function Navbar() {
             animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
             exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
             transition={{ duration: 0.7, ease: EASE }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-mint px-6 pb-10 pt-28 lg:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-mint px-6 pb-10 pt-[calc(7rem+var(--banner-height,0px))] lg:hidden"
           >
             <ul className="space-y-1">
               {[{ href: "/", label: "Home" }, ...NAV_LINKS].map((l, i) => (
