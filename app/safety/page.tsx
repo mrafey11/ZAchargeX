@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { FolderCheck, Headset, HardHat } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import Reveal from "@/components/ui/Reveal";
@@ -7,10 +8,11 @@ import Safety from "@/components/Safety";
 import ShieldOrbit from "@/components/pages/safety/ShieldOrbit";
 import CtaBand from "@/components/CtaBand";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/safety",
   title: "Safety standard",
   description: "Every ZA ChargeX installation follows the same 8-step safety standard, supervised and signed off by a qualified lead electrician.",
-};
+});
 
 const accountable = [
   { icon: HardHat, title: "A qualified lead electrician", text: "Supervises every installation and signs off the safety checklist." },

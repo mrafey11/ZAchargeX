@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { MessageCircle } from "lucide-react";
-import { whatsappLink } from "@/lib/site";
+import { pageMetadata, whatsappLink } from "@/lib/site";
 import PageHero from "@/components/ui/PageHero";
 import Button from "@/components/ui/Button";
 import ServiceArea from "@/components/ServiceArea";
 import AreaMap from "@/components/pages/area/AreaMap";
 import CtaBand from "@/components/CtaBand";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/service-area",
   title: "Service area",
   description: "Home EV charger installation across Islamabad and Rawalpindi, for homes with a parking space where a wall charger can be installed.",
-};
+});
 
 export default function ServiceAreaPage() {
   return (

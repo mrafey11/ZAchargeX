@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { CalendarCheck, PhoneCall, ScanSearch } from "lucide-react";
-import { SITE } from "@/lib/site";
+import { SITE, pageMetadata } from "@/lib/site";
 import BookingForm from "@/components/BookingForm";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/book",
   title: "Book your installation",
   description: `Book your home EV charger installation in Islamabad or Rawalpindi from ${SITE.price}. We'll call you to confirm your site survey.`,
-};
+});
 
 const next = [
   { icon: PhoneCall, title: "We call you", text: "To confirm your details and book your site survey." },

@@ -35,12 +35,19 @@ export default function TextReveal({ as = "h2", children, className = "", delay 
       }
 
       let cancelReady = () => {};
+      let trigger: ScrollTrigger | null = null;
+      let played = false;
       const split = SplitText.create(el, {
         type: by === "chars" ? "lines, chars" : "lines",
         mask: "lines",
         autoSplit: true,
+        // autoSplit re-runs this on resize / font load. Once the reveal has played,
+        // re-splits must not hide the text again, and old triggers must not pile up.
         onSplit(self) {
           el.classList.remove("reveal-pending");
+          trigger?.kill();
+          trigger = null;
+          if (played) return;
           const tween = gsap.from(by === "chars" ? self.chars : self.lines, {
             yPercent: 115,
             rotate: by === "chars" ? 0 : 2,
@@ -50,12 +57,15 @@ export default function TextReveal({ as = "h2", children, className = "", delay 
             delay,
             paused: true,
           });
-          ScrollTrigger.create({
+          trigger = ScrollTrigger.create({
             trigger: el,
             start: "top 88%",
             once: true,
             onEnter: () => {
-              cancelReady = onReady(() => tween.play());
+              cancelReady = onReady(() => {
+                played = true;
+                tween.play();
+              });
             },
           });
           return tween;
@@ -63,6 +73,7 @@ export default function TextReveal({ as = "h2", children, className = "", delay 
       });
       return () => {
         cancelReady();
+        trigger?.kill();
         split.revert();
       };
     },

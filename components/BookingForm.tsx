@@ -220,7 +220,22 @@ export default function BookingForm() {
 
                   <fieldset className="sm:col-span-2" aria-describedby={errors.area ? "bk-area-err" : undefined}>
                     <legend className="mb-2 text-sm font-medium text-ink/70">Area</legend>
-                    <div role="radiogroup" className="relative grid grid-cols-2 gap-2 rounded-2xl bg-mint p-1.5">
+                    <div
+                      role="radiogroup"
+                      aria-label="Area"
+                      aria-invalid={!!errors.area}
+                      className="relative grid grid-cols-2 gap-2 rounded-2xl bg-mint p-1.5"
+                      onKeyDown={(e) => {
+                        const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+                        if (!step) return;
+                        e.preventDefault();
+                        const radios = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("[role=radio]")];
+                        const current = radios.indexOf(document.activeElement as HTMLButtonElement);
+                        const next = (Math.max(current, 0) + step + AREAS.length) % AREAS.length;
+                        update("area", AREAS[next]);
+                        radios[next]?.focus();
+                      }}
+                    >
                       {AREAS.map((a, i) => {
                         const active = form.area === a;
                         return (
@@ -228,6 +243,7 @@ export default function BookingForm() {
                             type="button"
                             role="radio"
                             aria-checked={active}
+                            tabIndex={active || (!form.area && i === 0) ? 0 : -1}
                             id={i === 0 ? "bk-area" : undefined}
                             key={a}
                             onClick={() => update("area", a)}

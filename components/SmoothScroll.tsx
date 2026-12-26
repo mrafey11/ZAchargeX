@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { MotionConfig } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { isReady, onReady, prefersReducedMotion, setLenis } from "@/lib/motion";
@@ -32,9 +33,11 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
     // Smooth-scroll for in-page links like "/#book" or "#book".
     const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as HTMLElement).closest("a[href*='#']") as HTMLAnchorElement | null;
       if (!a || a.target === "_blank" || a.pathname !== window.location.pathname || !a.hash) return;
-      const el = document.querySelector(a.hash);
+      // getElementById, not querySelector: ids like "#1-step" are not valid CSS selectors.
+      const el = document.getElementById(decodeURIComponent(a.hash.slice(1)));
       if (!el) return;
       e.preventDefault();
       history.replaceState(null, "", a.hash);
@@ -55,5 +58,6 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     };
   }, []);
 
-  return <>{children}</>;
+  // reducedMotion="user": Framer Motion skips movement for people who ask for less motion.
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

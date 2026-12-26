@@ -56,7 +56,7 @@ export default function PageHero({
         split = SplitText.create(".ph-title", { type: "lines, chars", mask: "lines" });
         show();
         const tl = gsap
-          .timeline({ paused: true })
+          .timeline({ paused: true, onComplete: () => split?.revert() })
           .from(split.chars, { yPercent: 120, duration: 1.2, ease: "expo.out", stagger: 0.02 })
           .from(".ph-fade", { y: 30, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.08 }, 0.3)
           .from(".ph-aside", { y: 60, opacity: 0, scale: 0.94, duration: 1.3, ease: "expo.out" }, 0.2);

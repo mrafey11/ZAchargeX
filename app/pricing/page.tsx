@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { FileSignature, ShieldCheck, Wallet } from "lucide-react";
-import { SITE } from "@/lib/site";
+import { SITE, pageMetadata } from "@/lib/site";
 import { FAQS } from "@/lib/content";
 import PageHero from "@/components/ui/PageHero";
 import Reveal from "@/components/ui/Reveal";
@@ -11,10 +11,11 @@ import PriceVisual from "@/components/pages/pricing/PriceVisual";
 import Comparison from "@/components/pages/pricing/Comparison";
 import CtaBand from "@/components/CtaBand";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/pricing",
   title: "Pricing",
   description: `Home EV charger installation from ${SITE.price}. See what's included, what's quoted separately, and how payment works.`,
-};
+});
 
 const payment = [
   { icon: Wallet, title: "Pay the service charge", text: `${SITE.price}, paid once when you book.` },

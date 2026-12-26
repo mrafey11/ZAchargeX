@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { House } from "lucide-react";
-import { EASE } from "@/lib/motion";
+import { EASE, useReady } from "@/lib/motion";
 
 const pins = [
   { name: "Islamabad", x: "36%", y: "32%" },
@@ -11,6 +11,8 @@ const pins = [
 
 /** Stylised map of the twin cities with pulsing pins and a connecting route. */
 export default function AreaMap() {
+  // Wait for the preloader, otherwise the pins pop in while still covered.
+  const ready = useReady();
   return (
     <div className="relative aspect-square w-full overflow-hidden rounded-[2.5rem] bg-mint shadow-[0_40px_100px_-40px_rgba(11,26,13,0.3)]">
       <div className="dot-grid absolute inset-0" />
@@ -26,8 +28,8 @@ export default function AreaMap() {
           strokeLinecap="round"
           fill="none"
           initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 1.8, delay: 1.4, ease: EASE }}
+          animate={ready ? { pathLength: 1 } : undefined}
+          transition={{ duration: 1.8, delay: 1, ease: EASE }}
         />
       </svg>
       {pins.map((p, i) => (
@@ -36,8 +38,8 @@ export default function AreaMap() {
           className="absolute -translate-x-1/2 -translate-y-1/2"
           style={{ left: p.x, top: p.y }}
           initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 260, damping: 16, delay: 1.2 + i * 0.3 }}
+          animate={ready ? { scale: 1, opacity: 1 } : undefined}
+          transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.7 + i * 0.3 }}
         >
           <span className="absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-lime/25 [animation-duration:2.6s]" />
           <span className="absolute left-1/2 top-1/2 h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime/10" />

@@ -21,10 +21,11 @@ export default function HowItWorks() {
 
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
+      const reduce = prefersReducedMotion();
       const mm = gsap.matchMedia();
 
-      // Desktop: pin the section and scroll the steps sideways
+      // Desktop: pin the section and scroll the steps sideways. This stays on with reduced
+      // motion too: it moves only as the user scrolls, and without it steps 4-5 would be off-screen.
       mm.add("(min-width: 1024px)", () => {
         const el = track.current!;
         const distance = () => el.scrollWidth - window.innerWidth;
@@ -36,13 +37,14 @@ export default function HowItWorks() {
             trigger: root.current,
             start: "top top",
             end: () => `+=${distance()}`,
-            scrub: 1,
+            scrub: reduce ? true : 1,
             pin: true,
             invalidateOnRefresh: true,
             onUpdate: (self) => gsap.set(".hiw-progress", { scaleX: self.progress }),
           },
         });
 
+        if (reduce) return;
         // Each card's icon and number animate as the card slides into view
         gsap.utils.toArray<HTMLElement>(".hiw-card").forEach((card) => {
           gsap.from(card.querySelector(".hiw-icon"), {
@@ -62,6 +64,7 @@ export default function HowItWorks() {
 
       // Mobile: vertical timeline that fills as you scroll
       mm.add("(max-width: 1023px)", () => {
+        if (reduce) return;
         gsap.fromTo(
           ".hiw-line",
           { scaleY: 0 },

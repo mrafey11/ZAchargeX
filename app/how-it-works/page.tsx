@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { ArrowUpRight, CalendarDays, Car, House, Phone } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import Button from "@/components/ui/Button";
@@ -8,10 +9,11 @@ import JourneyVisual from "@/components/pages/how/JourneyVisual";
 import StepsStory from "@/components/pages/how/StepsStory";
 import CtaBand from "@/components/CtaBand";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/how-it-works",
   title: "How it works",
   description: "From showroom to plugged in: booking at delivery, site survey, written quote, installation, then testing and handover.",
-};
+});
 
 const prepare = [
   { icon: CalendarDays, title: "Your delivery date", text: "So we can line up your survey around it." },

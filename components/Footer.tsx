@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { ArrowUpRight, Mail, Phone } from "lucide-react";
 import logo from "@/public/logo.jpeg";
@@ -67,7 +68,9 @@ export default function Footer() {
         </Marquee>
 
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 border-t border-ink/15 px-5 py-6 text-sm text-ink/70 md:px-8">
-          <p>© 2026 ZA ChargeX. All rights reserved.</p>
+          <p>
+            © <CurrentYear /> ZA ChargeX. All rights reserved.
+          </p>
           <p>Islamabad · Rawalpindi</p>
         </div>
       </footer>
@@ -89,4 +92,11 @@ export default function Footer() {
       </div>
     </>
   );
+}
+
+/** The year, cached for a day so the static pages stay static but roll over on 1 January. */
+async function CurrentYear() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
 }

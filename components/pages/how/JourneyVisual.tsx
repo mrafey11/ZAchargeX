@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { STEPS } from "@/lib/content";
 import { STEP_ICONS } from "@/lib/icons";
-import { EASE } from "@/lib/motion";
+import { EASE, useReady } from "@/lib/motion";
 
 // Node positions along the path, in % of the card (matches the SVG path below).
 const points = [
@@ -16,6 +16,8 @@ const points = [
 
 /** Hero visual: the five steps as stations on a winding route that draws itself. */
 export default function JourneyVisual() {
+  // Wait for the preloader, otherwise the route draws itself while still covered.
+  const ready = useReady();
   return (
     <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[2rem] bg-white shadow-[0_40px_100px_-40px_rgba(11,26,13,0.3)]">
       <div className="dot-grid absolute inset-0 opacity-70" />
@@ -29,8 +31,8 @@ export default function JourneyVisual() {
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
           initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 2.4, delay: 1.2, ease: EASE }}
+          animate={ready ? { pathLength: 1 } : undefined}
+          transition={{ duration: 2.4, delay: 0.6, ease: EASE }}
         />
       </svg>
       {points.map((p, i) => {
@@ -41,8 +43,8 @@ export default function JourneyVisual() {
             className="absolute -translate-x-1/2 -translate-y-1/2"
             style={{ left: `${p.x}%`, top: `${p.y}%` }}
             initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 260, damping: 16, delay: 1.3 + i * 0.4 }}
+            animate={ready ? { scale: 1, opacity: 1 } : undefined}
+            transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.7 + i * 0.4 }}
           >
             <span
               className={`flex h-12 w-12 items-center justify-center rounded-2xl shadow-lg md:h-14 md:w-14 ${

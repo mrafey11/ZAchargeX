@@ -18,7 +18,6 @@ export const metadata: Metadata = {
   title: { default: title, template: "%s | ZA ChargeX" },
   description,
   keywords: ["EV charger installation", "home EV charger", "Islamabad", "Rawalpindi", "Omoda E5", "Jaecoo J7", "wall charger Pakistan"],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_PK",

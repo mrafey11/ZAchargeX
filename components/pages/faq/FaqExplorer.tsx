@@ -56,15 +56,15 @@ export default function FaqExplorer() {
 
       <section className="bg-white py-20 md:py-28">
         <div className="mx-auto max-w-4xl px-5 md:px-8">
-          <div role="tablist" aria-label="Filter by topic" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Filter by topic" className="flex flex-wrap gap-2">
             {CATS.map((c) => {
               const active = c === cat;
               const count = c === "All" ? FAQS.length : FAQS.filter((f) => f.cat === c).length;
               return (
                 <button
                   key={c}
-                  role="tab"
-                  aria-selected={active}
+                  type="button"
+                  aria-pressed={active}
                   onClick={() => setCat(c)}
                   className={`relative rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${active ? "text-ink" : "text-ink/60 hover:text-ink"}`}
                 >
@@ -80,7 +80,10 @@ export default function FaqExplorer() {
             })}
           </div>
 
-          <div className="mt-10" aria-live="polite">
+          <p className="sr-only" role="status">
+            {items.length === 1 ? "1 question" : `${items.length} questions`} shown
+          </p>
+          <div className="mt-10">
             <AnimatePresence mode="wait">
               {items.length ? (
                 <motion.div

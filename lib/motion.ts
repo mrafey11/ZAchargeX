@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import type Lenis from "lenis";
 
 /*
@@ -27,6 +28,11 @@ export function onReady(fn: () => void) {
   return () => {
     subscribers.delete(fn);
   };
+}
+
+/** React hook: false until the preloader has finished (always false during server rendering). */
+export function useReady() {
+  return useSyncExternalStore(onReady, isReady, () => false);
 }
 
 let lenis: Lenis | null = null;

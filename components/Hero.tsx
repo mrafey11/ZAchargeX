@@ -42,7 +42,7 @@ export default function Hero() {
         split = SplitText.create(".hero-title", { type: "lines, chars", mask: "lines" });
         reveal();
         const intro = gsap
-          .timeline({ paused: true })
+          .timeline({ paused: true, onComplete: () => split?.revert() })
           .from(split.chars, { yPercent: 120, duration: 1.3, ease: "expo.out", stagger: 0.022 })
           .from(".hero-fade", { y: 40, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.08 }, 0.35)
           .from(".hero-card", { y: 60, opacity: 0, rotate: 3, duration: 1.2, ease: "expo.out" }, 0.5)

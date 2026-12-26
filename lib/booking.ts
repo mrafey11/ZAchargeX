@@ -43,17 +43,19 @@ export function validateBooking(
   if (data.name.length < 2) errors.name = "Please enter your name";
   if (!PHONE_RE.test(data.phone)) errors.phone = "Enter a mobile number like 03XX XXXXXXX";
   if (!(VEHICLES as readonly string[]).includes(data.vehicle)) errors.vehicle = "Select your vehicle";
-  if (!(AREAS as readonly string[]).includes(data.area)) errors.area = "Select your area";
 
-  if (!DATE_RE.test(data.date) || Number.isNaN(Date.parse(data.date))) {
+  // Round-trip check: Date.parse rolls impossible dates like 2026-02-31 over into March.
+  const parsed = DATE_RE.test(data.date) ? new Date(`${data.date}T00:00:00Z`) : null;
+  if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== data.date) {
     errors.date = "Pick your delivery date";
   } else {
-    const t = Date.parse(data.date);
+    const t = parsed.getTime();
     const now = Date.now();
     // One day of slack either side covers time zones.
     if (t < now - 2 * DAY) errors.date = "Delivery date can't be in the past";
     else if (t > now + 366 * DAY) errors.date = "Pick a date within the next year";
   }
+  if (!(AREAS as readonly string[]).includes(data.area)) errors.area = "Select your area";
 
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data };
 }

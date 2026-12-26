@@ -13,18 +13,20 @@ export default function FaqAccordion({
   items: { q: string; a: string }[];
   defaultOpen?: number | null;
 }) {
-  const [open, setOpen] = useState<number | null>(defaultOpen);
+  // Track the open item by its question, not its position, so filtering the list
+  // (FAQ search) never opens a different answer.
+  const [open, setOpen] = useState<string | null>(defaultOpen === null ? null : (items[defaultOpen]?.q ?? null));
   const uid = useId();
 
   return (
     <div className="border-t border-ink/10">
       {items.map((f, i) => {
-        const isOpen = open === i;
+        const isOpen = open === f.q;
         return (
           <motion.div layout="position" key={f.q} className="border-b border-ink/10">
             <h3>
               <button
-                onClick={() => setOpen(isOpen ? null : i)}
+                onClick={() => setOpen(isOpen ? null : f.q)}
                 className="group flex w-full items-center justify-between gap-6 py-7 text-left"
                 aria-expanded={isOpen}
                 aria-controls={`${uid}-a-${i}`}

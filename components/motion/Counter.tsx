@@ -4,7 +4,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { prefersReducedMotion } from "@/lib/motion";
+import { onReady, prefersReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -29,11 +29,11 @@ export default function Counter({
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
     const state = { v: 0 };
-    gsap.to(state, {
+    const tween = gsap.to(state, {
       v: to,
       duration,
       ease: "power3.out",
-      scrollTrigger: { trigger: el, start: "top 90%", once: true },
+      paused: true,
       onStart: () => {
         el.textContent = format(0);
       },
@@ -41,6 +41,10 @@ export default function Counter({
         el.textContent = format(state.v);
       },
     });
+    // Count only once it is on screen and the preloader has gone.
+    let cancelReady = () => {};
+    ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => (cancelReady = onReady(() => tween.play())) });
+    return () => cancelReady();
   });
 
   return (
