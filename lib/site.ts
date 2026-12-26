@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 // Replace the TODO placeholders with your real details before launch.
 export const SITE = {
   name: "ZA ChargeX",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://zachargex.pk", // TODO: real domain
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.zachargex.com",
   phone: "+92 306 5559449", // same number as WhatsApp; change if you have a separate call line
   phoneHref: "tel:+923065559449",
   whatsapp: "923065559449", // digits only, with country code
