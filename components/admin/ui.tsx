@@ -174,6 +174,25 @@ export const EmailLink = ({ email }: { email: string }) => (
   </a>
 );
 
+/** One headline number. Links to the list behind it when there is one. */
+export function Stat({ label, value, note, href, bad = false }: { label: string; value: string; note?: React.ReactNode; href?: string; bad?: boolean }) {
+  const body = (
+    <>
+      <p className="text-sm font-medium text-muted">{label}</p>
+      <p className={`mt-2 break-words text-2xl font-semibold tracking-tight md:text-[1.7rem] ${bad ? "text-red-700" : ""}`}>{value}</p>
+      {note && <p className="mt-1 text-sm text-muted">{note}</p>}
+    </>
+  );
+  const className = "block min-w-0 rounded-3xl bg-white p-5 ring-1 ring-ink/5";
+  return href ? (
+    <Link href={href} className={`${className} transition-colors hover:bg-pale`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={className}>{body}</div>
+  );
+}
+
 /** Label and value pairs on detail pages. Empty values show a dash. */
 export function Details({ items, narrow = false }: { items: [label: string, value: React.ReactNode][]; narrow?: boolean }) {
   return (

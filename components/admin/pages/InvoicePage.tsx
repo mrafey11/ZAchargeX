@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { Ban, Check, Mail, Pencil, Send } from "lucide-react";
+import { Ban, Banknote, Check, Mail, Pencil, Send } from "lucide-react";
 import { api } from "@/lib/admin/api";
 import { dateTime, day, money } from "@/lib/admin/format";
 import { useAction, useRecord } from "@/lib/admin/hooks";
 import type { InvoiceDetail } from "@/lib/admin/types";
 import { DocumentItems, EmailsCard, PdfButton, SendDialog } from "../DocumentView";
+import { PaymentDialog, PaymentsCard } from "../payments";
 import ReasonDialog from "../ReasonDialog";
 import { BackLink, Badge, Button, ButtonLink, Card, Details, Loaded, PageHeader } from "../ui";
 
@@ -24,11 +25,12 @@ export default function InvoicePage() {
 }
 
 function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
-  const [open, setOpen] = useState<"send" | "cancel" | null>(null);
+  const [open, setOpen] = useState<"send" | "cancel" | "pay" | null>(null);
   const path = `/invoices/${i.id}`;
   const issue = useAction(() => api.post(`${path}/issue`), { success: `${i.number} issued`, toastErrors: true });
   const draft = i.status === "draft";
   const cancelled = i.status === "cancelled";
+  const payable = i.status === "sent" || i.status === "partially_paid" || i.status === "overdue";
   return (
     <>
       <PageHeader
@@ -55,6 +57,11 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
             {draft ? "Email to customer" : "Email again"}
           </Button>
         )}
+        {payable && (
+          <Button icon={Banknote} onClick={() => setOpen("pay")}>
+            Record payment
+          </Button>
+        )}
       </PageHeader>
 
       {cancelled && (
@@ -79,6 +86,7 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
               </>
             )}
           </DocumentItems>
+          {!draft && <PaymentsCard payments={i.payments} />}
         </div>
         <div className="grid grid-cols-1 gap-5">
           <Card title="Billed to">
@@ -107,7 +115,7 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
             />
           </Card>
           <EmailsCard emails={i.emails} />
-          {!cancelled && i.status !== "paid" && (
+          {!cancelled && i.amountPaid === "0.00" && (
             <Button variant="danger" icon={Ban} onClick={() => setOpen("cancel")}>
               Cancel invoice
             </Button>
@@ -116,6 +124,7 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
       </div>
 
       {open === "send" && <SendDialog path={path} number={i.number} email={i.clientEmail} onClose={() => setOpen(null)} />}
+      {open === "pay" && <PaymentDialog invoice={i} onClose={() => setOpen(null)} />}
       {open === "cancel" && (
         <ReasonDialog
           title={`Cancel ${i.number}?`}

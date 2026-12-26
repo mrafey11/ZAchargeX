@@ -1,4 +1,4 @@
-import { CalendarCheck, Contact, FileText, Inbox, LayoutDashboard, Mail, ReceiptText, Settings, UserCog, type LucideIcon } from "lucide-react";
+import { Banknote, CalendarCheck, ChartColumn, Contact, FileText, History, Inbox, LayoutDashboard, Mail, ReceiptText, Settings, UserCog, Wallet, type LucideIcon } from "lucide-react";
 import type { Role } from "./types";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; roles: Role[] };
@@ -21,11 +21,19 @@ export const NAV: { title: string; items: NavItem[] }[] = [
   },
   {
     title: "Money",
-    items: [{ href: "/admin/invoices", label: "Invoices", icon: ReceiptText, roles: MONEY }],
+    items: [
+      { href: "/admin/invoices", label: "Invoices", icon: ReceiptText, roles: MONEY },
+      { href: "/admin/payments", label: "Payments", icon: Banknote, roles: MONEY },
+      { href: "/admin/expenses", label: "Expenses", icon: Wallet, roles: MONEY },
+      { href: "/admin/cash-flow", label: "Cash flow", icon: ChartColumn, roles: MONEY },
+    ],
   },
   {
     title: "Records",
-    items: [{ href: "/admin/emails", label: "Email log", icon: Mail, roles: ALL }],
+    items: [
+      { href: "/admin/emails", label: "Email log", icon: Mail, roles: ALL },
+      { href: "/admin/audit-log", label: "Audit log", icon: History, roles: ["admin"] },
+    ],
   },
   {
     title: "Admin",

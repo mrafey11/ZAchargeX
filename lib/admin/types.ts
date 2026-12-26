@@ -162,3 +162,50 @@ export type InvoicePayment = {
   voidReason: string | null;
 };
 export type InvoiceDetail = Invoice & WithItems & { payments: InvoicePayment[] };
+
+export type Payment = InvoicePayment & { invoiceId: string; invoiceNumber: string; clientName: string; createdAt: string };
+
+export type Category = { id: string; name: string };
+
+export type Expense = {
+  id: string;
+  categoryId: string;
+  category: string;
+  amount: string;
+  spentOn: string;
+  note: string;
+  receiptName: string | null;
+  recordedBy: string | null;
+  voidedAt: string | null;
+  voidReason: string | null;
+};
+
+export type CashPeriod = { period: string; moneyIn: string; moneyOut: string };
+
+export type CashFlow = {
+  from: string;
+  to: string;
+  moneyIn: string;
+  moneyOut: string;
+  net: string;
+  outstanding: string;
+  outstandingCount: number;
+  overdue: string;
+  overdueCount: number;
+  step: "day" | "month";
+  series: CashPeriod[];
+  expensesByCategory: { name: string; amount: string }[];
+  paymentsByMethod: { method: string; amount: string }[];
+};
+
+export type AuditEntry = {
+  id: number;
+  at: string;
+  by: string | null;
+  action: string;
+  entityType: string;
+  entityId: string;
+  label: string;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+};
