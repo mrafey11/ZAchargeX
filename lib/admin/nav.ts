@@ -1,10 +1,11 @@
-import { CalendarCheck, Contact, Inbox, LayoutDashboard, Mail, Settings, UserCog, type LucideIcon } from "lucide-react";
+import { CalendarCheck, Contact, FileText, Inbox, LayoutDashboard, Mail, ReceiptText, Settings, UserCog, type LucideIcon } from "lucide-react";
 import type { Role } from "./types";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; roles: Role[] };
 
 const ALL: Role[] = ["admin", "sales", "accounts"];
 const SALES: Role[] = ["admin", "sales"];
+const MONEY: Role[] = ["admin", "accounts"];
 
 /** The CRM menu. The API enforces the same rules; this only hides what a role can't use. */
 export const NAV: { title: string; items: NavItem[] }[] = [
@@ -15,7 +16,12 @@ export const NAV: { title: string; items: NavItem[] }[] = [
       { href: "/admin/leads", label: "Leads", icon: Inbox, roles: SALES },
       { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck, roles: SALES },
       { href: "/admin/customers", label: "Customers", icon: Contact, roles: ALL },
+      { href: "/admin/quotations", label: "Quotations", icon: FileText, roles: ALL },
     ],
+  },
+  {
+    title: "Money",
+    items: [{ href: "/admin/invoices", label: "Invoices", icon: ReceiptText, roles: MONEY }],
   },
   {
     title: "Records",

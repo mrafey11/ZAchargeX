@@ -4,18 +4,19 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import {
-  CalendarClock, Check, CircleDot, FilePen, MessageSquareText, Pencil, RefreshCw, Sparkles, UserCheck, UserRound, UserRoundCheck, type LucideIcon,
+  CalendarClock, Check, CircleDot, FilePen, FileText, Mail, MessageSquareText, Pencil, RefreshCw, Sparkles, UserCheck, UserRound, UserRoundCheck, type LucideIcon,
 } from "lucide-react";
 import { api } from "@/lib/admin/api";
 import { dateOf, dateTime, day, today } from "@/lib/admin/format";
 import { useAction, useRecord } from "@/lib/admin/hooks";
 import { LEAD_STATUSES, options, sourceLabel } from "@/lib/admin/labels";
-import type { EmailLog, LeadDetail } from "@/lib/admin/types";
+import type { LeadDetail } from "@/lib/admin/types";
+import { SentEmailRow } from "../DocumentView";
 import { ConfirmDialog } from "../feedback";
 import { FormError, Input, Select, Textarea } from "../form";
 import LeadDialog, { useAssignable } from "../LeadDialog";
 import { LinkedDocuments, LinkedRows } from "../linked";
-import { BackLink, Badge, Button, ButtonLink, Card, Details, EmailBadge, EmailLink, Loaded, PageHeader, PhoneLink } from "../ui";
+import { BackLink, Badge, Button, ButtonLink, Card, Details, EmailLink, Loaded, PageHeader, PhoneLink } from "../ui";
 
 export default function LeadPage() {
   const { id } = useParams<{ id: string }>();
@@ -36,7 +37,10 @@ function LeadView({ lead }: { lead: LeadDetail }) {
   const convert = useAction(() => api.post<{ customerId: string }>(`/leads/${lead.id}/convert`), {
     success: "Converted to a customer",
     toastErrors: true,
-    onDone: ({ customerId }) => router.push(`/admin/customers/${customerId}`),
+    onDone: ({ customerId }) => {
+      setOpen(null);
+      router.push(`/admin/customers/${customerId}`);
+    },
   });
   // Someone assigned earlier may have been disabled since; keep showing their name.
   const people = [...(staff.data ?? [])];
@@ -56,6 +60,9 @@ function LeadView({ lead }: { lead: LeadDetail }) {
         <Button variant="outline" icon={Pencil} onClick={() => setOpen("edit")}>
           Edit
         </Button>
+        <ButtonLink variant="outline" href={`/admin/quotations/new?leadId=${lead.id}`} icon={FileText}>
+          New quotation
+        </ButtonLink>
         {lead.customerId ? (
           <ButtonLink href={`/admin/customers/${lead.customerId}`} icon={UserRound}>
             Open customer
@@ -149,7 +156,7 @@ function LeadView({ lead }: { lead: LeadDetail }) {
             <Card title="Notification email">
               <ul className="space-y-4">
                 {lead.emails.map((e) => (
-                  <NotificationEmail key={e.id} email={e} />
+                  <SentEmailRow key={e.id} email={e} />
                 ))}
               </ul>
             </Card>
@@ -176,28 +183,6 @@ function LeadView({ lead }: { lead: LeadDetail }) {
   );
 }
 
-function NotificationEmail({ email }: { email: LeadDetail["emails"][number] }) {
-  const resend = useAction(() => api.post<EmailLog>(`/notifications/${email.id}/resend`), {
-    success: (r) => (r.status === "sent" ? "Email sent" : undefined),
-    toastErrors: true,
-  });
-  return (
-    <li>
-      <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-sm">{email.to}</p>
-        <EmailBadge status={email.status} />
-      </div>
-      <p className="mt-1 text-sm text-muted">{email.sentAt ? `Sent ${dateTime(email.sentAt)}` : `Created ${dateTime(email.createdAt)}`}</p>
-      {email.status === "failed" && <p className="mt-1 break-words text-sm text-red-700">{email.error}</p>}
-      {(email.status === "failed" || email.status === "sent") && (
-        <Button small variant="outline" icon={RefreshCw} className="mt-3" busy={resend.busy} onClick={() => resend.run(undefined)}>
-          Send again
-        </Button>
-      )}
-    </li>
-  );
-}
-
 const ACTIVITY_ICONS: Record<string, LucideIcon> = {
   created: Sparkles,
   note: MessageSquareText,
@@ -206,6 +191,8 @@ const ACTIVITY_ICONS: Record<string, LucideIcon> = {
   follow_up: CalendarClock,
   edited: FilePen,
   converted: UserRoundCheck,
+  quotation: FileText,
+  email: Mail,
 };
 
 function Activity({ lead }: { lead: LeadDetail }) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/admin/feedback";
 import { api, ApiError, type FieldErrors } from "./api";
@@ -9,6 +10,16 @@ export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => api.get<{
 
 /** One record, by its API path. */
 export const useRecord = <T,>(path: string) => useQuery({ queryKey: [path], queryFn: ({ signal }) => api.get<T>(path, signal) });
+
+/**
+ * Next.js keeps pages you leave in memory, including what was typed in their forms.
+ * Put this key on a form that should start clean each time it is opened.
+ */
+export function useFreshKey() {
+  const [key, setKey] = useState(0);
+  useEffect(() => () => setKey((k) => k + 1), []);
+  return key;
+}
 
 export const useSettings = () => useQuery({ queryKey: ["/settings"], queryFn: ({ signal }) => api.get<Settings>("/settings", signal) });
 
@@ -23,8 +34,12 @@ export function useAction<TInput, TResult>(
 ) {
   const client = useQueryClient();
   const toast = useToast();
+  const inFlight = useRef(false);
   const mutation = useMutation({
     mutationFn: run,
+    onSettled: () => {
+      inFlight.current = false;
+    },
     onSuccess: async (result) => {
       await client.invalidateQueries();
       const text = typeof options.success === "function" ? options.success(result) : options.success;
@@ -38,7 +53,12 @@ export function useAction<TInput, TResult>(
   const error = mutation.error;
   const errors: FieldErrors = error instanceof ApiError ? error.errors : {};
   return {
-    run: mutation.mutate,
+    /** A second click while the first is still running does nothing. */
+    run: (input: TInput) => {
+      if (inFlight.current) return;
+      inFlight.current = true;
+      mutation.mutate(input);
+    },
     busy: mutation.isPending,
     errors,
     formError: error ? error.message : undefined,

@@ -69,7 +69,7 @@ function EmailDialog({ email, onClose }: { email: EmailLog; onClose: () => void 
           ["Created", dateTime(email.createdAt)],
           ["Sent", dateTime(email.sentAt)],
           ["Attempts", String(email.attempts)],
-          ["Record", record && <Link key="r" href={record.href} className="text-leaf underline">{record.label}</Link>],
+          ["Record", record && <Link key="r" href={record.href} onClick={onClose} className="text-leaf underline">{record.label}</Link>],
         ]}
       />
       {email.error && email.status === "failed" && (

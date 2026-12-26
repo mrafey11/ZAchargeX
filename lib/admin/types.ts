@@ -104,3 +104,61 @@ export type EmailLog = {
   createdAt: string;
   sentAt: string | null;
 };
+
+export type LineItem = { description: string; quantity: string; unitPrice: string; discountPercent: string; taxPercent: string };
+
+export type Totals = { subtotal: string; discountTotal: string; taxTotal: string; total: string };
+
+export type SentEmail = { id: string; to: string; status: string; error: string | null; createdAt: string; sentAt: string | null };
+
+type DocumentBase = Totals & {
+  id: string;
+  number: string;
+  clientName: string;
+  clientPhone: string | null;
+  clientEmail: string | null;
+  clientAddress: string;
+  issueDate: string;
+  notes: string;
+  terms: string;
+  sentAt: string | null;
+  createdAt: string;
+};
+
+type WithItems = { items: (LineItem & { id: string; lineTotal: string })[]; emails: SentEmail[] };
+
+export type Quotation = DocumentBase & {
+  leadId: string | null;
+  customerId: string | null;
+  validUntil: string;
+  decidedAt: string | null;
+  status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+  invoiceId: string | null;
+  invoiceNumber: string | null;
+};
+export type QuotationDetail = Quotation & WithItems;
+
+export type Invoice = DocumentBase & {
+  quotationId: string | null;
+  quotationNumber: string | null;
+  customerId: string;
+  dueDate: string;
+  amountPaid: string;
+  balance: string;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  status: "draft" | "sent" | "partially_paid" | "paid" | "overdue" | "cancelled";
+};
+
+export type InvoicePayment = {
+  id: string;
+  amount: string;
+  paidOn: string;
+  method: string;
+  reference: string;
+  note: string;
+  recordedBy: string | null;
+  voidedAt: string | null;
+  voidReason: string | null;
+};
+export type InvoiceDetail = Invoice & WithItems & { payments: InvoicePayment[] };

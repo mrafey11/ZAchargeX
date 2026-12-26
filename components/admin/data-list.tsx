@@ -44,10 +44,24 @@ export function Filters({ children, placeholder }: { children?: React.ReactNode;
   const { all } = useFilters();
   const active = Object.keys(all).filter((k) => k !== "page" && k !== "search").length;
 
+  // Follow the URL when it changes some other way: "Clear filters", a menu link or the back button.
+  const [seen, setSeen] = useState(applied);
+  const [sent, setSent] = useState(applied);
+  if (applied !== seen) {
+    setSeen(applied);
+    if (applied !== sent) {
+      setSent(applied);
+      setText(applied);
+    }
+  }
+
   // Search a moment after typing stops.
   useEffect(() => {
     if (text.trim() === applied) return;
-    const timer = setTimeout(() => set({ search: text.trim() }), 300);
+    const timer = setTimeout(() => {
+      setSent(text.trim());
+      set({ search: text.trim() });
+    }, 300);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only typing should restart the timer
   }, [text]);

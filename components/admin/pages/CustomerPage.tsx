@@ -2,13 +2,13 @@
 
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { FileText, Pencil, ReceiptText } from "lucide-react";
 import { dateOf } from "@/lib/admin/format";
 import { useMe, useRecord } from "@/lib/admin/hooks";
 import { sourceLabel } from "@/lib/admin/labels";
 import type { CustomerDetail } from "@/lib/admin/types";
 import { LinkedDocuments, LinkedRows } from "../linked";
-import { BackLink, Badge, Button, Card, Details, EmailLink, Loaded, PageHeader, PhoneLink } from "../ui";
+import { BackLink, Badge, Button, ButtonLink, Card, Details, EmailLink, Loaded, PageHeader, PhoneLink } from "../ui";
 import { CustomerDialog } from "./CustomersPage";
 
 export default function CustomerPage() {
@@ -31,6 +31,14 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
         <Button variant="outline" icon={Pencil} onClick={() => setEditing(true)}>
           Edit
         </Button>
+        <ButtonLink variant="outline" href={`/admin/quotations/new?customerId=${customer.id}`} icon={FileText}>
+          New quotation
+        </ButtonLink>
+        {me?.role !== "sales" && (
+          <ButtonLink href={`/admin/invoices/new?customerId=${customer.id}`} icon={ReceiptText}>
+            New invoice
+          </ButtonLink>
+        )}
       </PageHeader>
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <Card title="Details">

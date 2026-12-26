@@ -175,9 +175,9 @@ export const EmailLink = ({ email }: { email: string }) => (
 );
 
 /** Label and value pairs on detail pages. Empty values show a dash. */
-export function Details({ items }: { items: [label: string, value: React.ReactNode][] }) {
+export function Details({ items, narrow = false }: { items: [label: string, value: React.ReactNode][]; narrow?: boolean }) {
   return (
-    <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+    <dl className={`grid gap-x-8 gap-y-4 ${narrow ? "" : "sm:grid-cols-2"}`}>
       {items.map(([label, value]) => (
         <div key={label} className="min-w-0">
           <dt className="text-sm text-muted">{label}</dt>

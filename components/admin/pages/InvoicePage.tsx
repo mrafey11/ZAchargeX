@@ -1,0 +1,131 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useState } from "react";
+import { Ban, Check, Mail, Pencil, Send } from "lucide-react";
+import { api } from "@/lib/admin/api";
+import { dateTime, day, money } from "@/lib/admin/format";
+import { useAction, useRecord } from "@/lib/admin/hooks";
+import type { InvoiceDetail } from "@/lib/admin/types";
+import { DocumentItems, EmailsCard, PdfButton, SendDialog } from "../DocumentView";
+import ReasonDialog from "../ReasonDialog";
+import { BackLink, Badge, Button, ButtonLink, Card, Details, Loaded, PageHeader } from "../ui";
+
+export default function InvoicePage() {
+  const { id } = useParams<{ id: string }>();
+  const invoice = useRecord<InvoiceDetail>(`/invoices/${id}`);
+  return (
+    <>
+      <BackLink href="/admin/invoices">All invoices</BackLink>
+      <Loaded result={invoice}>{(i) => <InvoiceView invoice={i} />}</Loaded>
+    </>
+  );
+}
+
+function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
+  const [open, setOpen] = useState<"send" | "cancel" | null>(null);
+  const path = `/invoices/${i.id}`;
+  const issue = useAction(() => api.post(`${path}/issue`), { success: `${i.number} issued`, toastErrors: true });
+  const draft = i.status === "draft";
+  const cancelled = i.status === "cancelled";
+  return (
+    <>
+      <PageHeader
+        title={i.number}
+        text={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Badge value={i.status} /> {i.clientName}
+          </span>
+        }
+      >
+        <PdfButton path={path} />
+        {draft && (
+          <>
+            <ButtonLink variant="outline" icon={Pencil} href={`/admin/invoices/${i.id}/edit`}>
+              Edit
+            </ButtonLink>
+            <Button variant="outline" icon={Check} busy={issue.busy} onClick={() => issue.run(undefined)}>
+              Mark as sent
+            </Button>
+          </>
+        )}
+        {!cancelled && (
+          <Button variant={draft ? "primary" : "outline"} icon={draft ? Send : Mail} onClick={() => setOpen("send")}>
+            {draft ? "Email to customer" : "Email again"}
+          </Button>
+        )}
+      </PageHeader>
+
+      {cancelled && (
+        <p className="mb-5 rounded-2xl bg-ink/8 px-5 py-3.5">
+          <span className="font-semibold">Cancelled {dateTime(i.cancelledAt)}.</span> {i.cancelReason}
+        </p>
+      )}
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-1 gap-5">
+          <DocumentItems doc={i}>
+            {!draft && !cancelled && (
+              <>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted">Paid</dt>
+                  <dd className="tabular-nums">{money(i.amountPaid)}</dd>
+                </div>
+                <div className="flex justify-between gap-4 text-lg font-semibold">
+                  <dt>Balance due</dt>
+                  <dd className="tabular-nums">{money(i.balance)}</dd>
+                </div>
+              </>
+            )}
+          </DocumentItems>
+        </div>
+        <div className="grid grid-cols-1 gap-5">
+          <Card title="Billed to">
+            <Details
+              narrow
+              items={[
+                ["Name", i.clientName],
+                ["Phone", i.clientPhone],
+                ["Email", i.clientEmail],
+                ["Address", i.clientAddress],
+              ]}
+            />
+            <Link href={`/admin/customers/${i.customerId}`} className="mt-5 inline-block text-sm font-semibold text-leaf underline">
+              Open customer
+            </Link>
+          </Card>
+          <Card title="Dates">
+            <Details
+              items={[
+                ["Issued", draft ? "Not yet" : day(i.issueDate)],
+                ["Due", day(i.dueDate)],
+                ...(i.quotationNumber
+                  ? ([["Quotation", <Link key="q" href={`/admin/quotations/${i.quotationId}`} className="text-leaf underline">{i.quotationNumber}</Link>]] as [string, React.ReactNode][])
+                  : []),
+              ]}
+            />
+          </Card>
+          <EmailsCard emails={i.emails} />
+          {!cancelled && i.status !== "paid" && (
+            <Button variant="danger" icon={Ban} onClick={() => setOpen("cancel")}>
+              Cancel invoice
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {open === "send" && <SendDialog path={path} number={i.number} email={i.clientEmail} onClose={() => setOpen(null)} />}
+      {open === "cancel" && (
+        <ReasonDialog
+          title={`Cancel ${i.number}?`}
+          text="The invoice stays on file marked as cancelled. This can't be undone."
+          action="Cancel invoice"
+          path={`${path}/cancel`}
+          success={`${i.number} cancelled`}
+          onClose={() => setOpen(null)}
+        />
+      )}
+    </>
+  );
+}
