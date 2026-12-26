@@ -104,7 +104,7 @@ function CampaignForm({ campaign }: { campaign?: Campaign }) {
                 optional
                 accept="image/jpeg,image/png,image/webp"
                 errors={errors}
-                hint="JPG, PNG or WebP, up to 5 MB. A wide picture works best."
+                hint="JPG, PNG or WebP, up to 4 MB. A wide picture works best."
                 className="[&_input]:py-1.5 [&_input]:file:mr-3 [&_input]:file:h-8 [&_input]:file:rounded-full [&_input]:file:border-0 [&_input]:file:bg-pale [&_input]:file:px-4 [&_input]:file:text-sm [&_input]:file:font-semibold"
               />
             </div>

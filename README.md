@@ -5,7 +5,7 @@ Two things in one Next.js project:
 - the **public website**: home, how it works, safety, service area, FAQ, booking, and campaign pages at `/c/...`
 - the **staff CRM** at `/admin`, for signed-in staff only
 
-All data comes from the separate `zachargex-backend` project. This one holds no secrets and no database.
+All data comes from the separate `zachargex-backend` project. This one holds no database and no keys to it.
 
 ## Run it on your computer
 
@@ -25,18 +25,20 @@ Sign in to the CRM at http://localhost:3000/admin/login with the admin you creat
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | The website's public address, used for the sitemap and link previews |
 | `BACKEND_URL` | Where the backend runs, for example `http://localhost:4000` |
+| `WEBSITE_PROXY_SECRET` | The same long random value as in the backend. Lets the website tell the backend each visitor's address, for its rate limits. Optional on your own computer |
 
-Both are read **when the site is built**. After changing one, build again.
+The first two are read **when the site is built**. After changing any of them, deploy again.
 
 The browser never talks to the backend directly. The website passes `/backend/*` on to it, which keeps login cookies on one address.
 
 ## Going live
 
 1. Put the backend online first.
-2. Set both settings in your hosting's build settings.
-3. Build with `npm run build` and start with `npm run start`, or connect the repository to a host such as Vercel.
+2. In this website's Vercel project, set all three settings for Production.
+3. Push to `main`. Vercel builds and publishes it.
 4. Set `FRONTEND_URL` in the backend to this website's address.
-5. Replace the placeholder email address in `lib/site.ts`.
+5. Open `/backend/health` on the live website. It should say `"throughWebsite":true`. If not, `WEBSITE_PROXY_SECRET` differs between the two projects.
+6. Replace the placeholder email address in `lib/site.ts`.
 
 ## Where things are
 

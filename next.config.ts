@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 // Where the NestJS API runs. Read when the site is built, so set it in the hosting build settings too.
-if (process.env.VERCEL_ENV === "production" && !process.env.BACKEND_URL) {
+const missing = ["BACKEND_URL", "WEBSITE_PROXY_SECRET"].filter((name) => !process.env[name]);
+if (process.env.VERCEL_ENV === "production" && missing.length) {
   // Stops the deployment and keeps the current site online, instead of publishing one whose booking form can't send.
-  throw new Error("Set BACKEND_URL (the address of the backend) in the Vercel project settings, then deploy again.");
+  throw new Error(`Set ${missing.join(" and ")} in the Vercel project settings, then deploy again. See README.md.`);
 }
 const BACKEND_URL = (process.env.BACKEND_URL ?? "http://localhost:4000").replace(/\/+$/, "");
 
