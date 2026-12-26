@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import SmoothScroll from "@/components/SmoothScroll";
-import Preloader from "@/components/motion/Preloader";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -34,20 +30,13 @@ export const viewport: Viewport = {
   themeColor: "#f1faec",
 };
 
+/** Shared shell only. The website adds its own frame in (site), the staff CRM in admin. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla) add attributes to <body> */}
       <body className="min-h-full bg-white font-sans" suppressHydrationWarning>
-        <noscript>
-          <style>{`.reveal-pending,.hero-hide{visibility:visible!important}`}</style>
-        </noscript>
-        <SmoothScroll>
-          <Preloader />
-          <Navbar />
-          {children}
-          <Footer />
-        </SmoothScroll>
+        {children}
       </body>
     </html>
   );

@@ -1,7 +1,22 @@
 import type { NextConfig } from "next";
 
+// Where the NestJS API runs. Read when the site is built, so set it in the hosting build settings too.
+const BACKEND_URL = (process.env.BACKEND_URL ?? "http://localhost:4000").replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The browser only ever talks to this site; /backend/* is passed on to the API.
+  // That keeps login cookies first-party on any hosting.
+  rewrites: async () => [{ source: "/backend/:path*", destination: `${BACKEND_URL}/:path*` }],
+  headers: async () => [
+    {
+      source: "/admin/:path*",
+      headers: [
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "same-origin" },
+      ],
+    },
+  ],
   experimental: {
     agentFeedback: true,
   },
