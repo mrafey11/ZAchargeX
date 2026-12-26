@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { ArrowDown, ArrowUpRight, BadgeCheck, PlugZap, ShieldCheck } from "lucide-react";
-import { SITE, whatsappLink } from "@/lib/site";
+import { whatsappLink } from "@/lib/site";
 import { onReady, prefersReducedMotion } from "@/lib/motion";
 import EnergyField from "@/components/motion/EnergyField";
 import Button from "@/components/ui/Button";
@@ -97,7 +97,7 @@ export default function Hero() {
         <div className="mt-12 grid items-end gap-10 lg:grid-cols-[1fr_auto]">
           <div className="max-w-xl">
             <p className="hero-hide hero-fade text-lg leading-relaxed text-muted [visibility:hidden] md:text-xl">
-              Professional home EV charger installation, booked when you collect your new EV. One booking, one payment, one accountable team.
+              Professional home EV charger installation, booked when you collect your new EV. One booking, one written quote, one accountable team.
             </p>
             <div className="hero-hide hero-fade mt-8 flex flex-wrap items-center gap-3 [visibility:hidden]">
               <Button href="/book" size="lg" block icon={<ArrowUpRight className="h-5 w-5" />}>
@@ -110,11 +110,8 @@ export default function Hero() {
           </div>
 
           <div className="hero-hide hero-card w-full rounded-3xl border border-white bg-white/75 p-6 shadow-[0_30px_80px_-20px_rgba(11,26,13,0.18)] backdrop-blur-xl [visibility:hidden] sm:w-[360px]">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Installation from</p>
-            <p className="display mt-2 text-5xl">{SITE.price}</p>
-            <p className="mt-1 text-sm text-muted">
-              vs up to <span className="line-through">{SITE.marketPrice}</span> in the market
-            </p>
+            <p className="display text-3xl">Quoted in writing first.</p>
+            <p className="mt-2 text-sm text-muted">We survey your home, send you a written quote, and start only when you approve it.</p>
             <ul className="mt-5 space-y-2.5 border-t border-ink/10 pt-5">
               {badges.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-3 text-sm font-medium">

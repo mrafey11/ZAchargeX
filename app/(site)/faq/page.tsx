@@ -6,7 +6,7 @@ import CtaBand from "@/components/CtaBand";
 export const metadata: Metadata = pageMetadata({
   path: "/faq",
   title: "FAQ",
-  description: "Answers about pricing, booking, coverage and support for ZA ChargeX home EV charger installation.",
+  description: "Answers about quotes, booking, coverage and support for ZA ChargeX home EV charger installation.",
 });
 
 export default function FaqPage() {

@@ -227,3 +227,16 @@ export type Campaign = {
   createdAt: string;
   stats: { views: number; clicks: number; leads: number; conversions: number };
 };
+
+export type Dashboard = {
+  quotations: { open: number; openTotal: string };
+  /** Null for accounts staff. */
+  sales: {
+    newLeads: number;
+    followUpsDue: number;
+    latestLeads: { id: string; name: string; source: LeadSource; status: LeadStatus; createdAt: string; campaignTitle: string | null }[];
+    activeCampaigns: { id: string; title: string; placement: Placement; endsAt: string; leads: number }[];
+  } | null;
+  /** Null for sales staff. */
+  money: Pick<CashFlow, "moneyIn" | "moneyOut" | "net" | "outstanding" | "outstandingCount" | "overdue" | "overdueCount"> & { months: CashPeriod[] } | null;
+};

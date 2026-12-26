@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { SITE, whatsappLink } from "@/lib/site";
+import { whatsappLink } from "@/lib/site";
 import Button from "@/components/ui/Button";
 import TextReveal from "@/components/motion/TextReveal";
 import Reveal from "@/components/ui/Reveal";
@@ -8,7 +8,7 @@ import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 /** Closing call to action used at the end of each page. */
 export default function CtaBand({
   title = "Ready when your EV is.",
-  text = `Book your home charger installation from ${SITE.price}. We'll call you to confirm your site survey.`,
+  text = "Book your home charger installation. We'll call you to confirm your site survey, then send you a written quote.",
 }: {
   title?: string;
   text?: string;

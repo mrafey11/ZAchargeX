@@ -17,7 +17,7 @@ export default function Footer() {
             <span className="inline-flex rounded-2xl bg-white px-4 py-3 shadow-sm">
               <Image src={logo} alt={SITE.name} sizes="240px" className="h-10 w-auto" />
             </span>
-            <p className="mt-5 max-w-sm text-ink/75">Home EV charger installation in Islamabad and Rawalpindi. One booking, one payment, one accountable team.</p>
+            <p className="mt-5 max-w-sm text-ink/75">Home EV charger installation in Islamabad and Rawalpindi. One booking, one written quote, one accountable team.</p>
             <Link href="/book" className="group mt-8 inline-flex items-center gap-3 rounded-full bg-ink py-3 pl-6 pr-3 font-semibold text-white">
               Book your installation
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-lime text-ink transition-transform duration-500 group-hover:rotate-45">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CalendarCheck, PhoneCall, ScanSearch } from "lucide-react";
-import { SITE, pageMetadata } from "@/lib/site";
+import { pageMetadata } from "@/lib/site";
 import BookingForm from "@/components/BookingForm";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -8,13 +8,13 @@ import SectionHeading from "@/components/ui/SectionHeading";
 export const metadata: Metadata = pageMetadata({
   path: "/book",
   title: "Book your installation",
-  description: `Book your home EV charger installation in Islamabad or Rawalpindi from ${SITE.price}. We'll call you to confirm your site survey.`,
+  description: "Book your home EV charger installation in Islamabad or Rawalpindi, or request a quote. We'll call you to confirm your site survey.",
 });
 
 const next = [
   { icon: PhoneCall, title: "We call you", text: "To confirm your details and book your site survey." },
-  { icon: ScanSearch, title: "Site survey", text: "We assess your home and quote any extras in writing." },
-  { icon: CalendarCheck, title: "Installation", text: "We aim to schedule it within 7 days of booking." },
+  { icon: ScanSearch, title: "Site survey", text: "We assess your home, then send you a written quote." },
+  { icon: CalendarCheck, title: "Installation", text: "Starts only after you approve the quote. We aim to schedule it within 7 days of booking." },
 ];
 
 export default function BookPage() {

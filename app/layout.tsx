@@ -7,7 +7,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 const title = "ZA ChargeX | Home EV Charger Installation in Islamabad & Rawalpindi";
-const description = `Professional home EV charger installation from ${SITE.price}, booked when you take delivery of your EV. One booking, one payment, one accountable team.`;
+const description = "Professional home EV charger installation, booked when you take delivery of your EV. One booking, one written quote, one accountable team.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),

@@ -69,7 +69,7 @@ export default function CashFlowPage() {
             <Card title={f.step === "day" ? "By day" : "By month"}>
               {f.moneyIn === "0.00" && f.moneyOut === "0.00" ? <p className="py-10 text-center text-muted">No payments or expenses in this period.</p> : <CashChart series={f.series} step={f.step} />}
             </Card>
-            <div className="grid items-start gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
               <Card title="Expenses by category">
                 {f.expensesByCategory.length ? <BarList kind="out" rows={f.expensesByCategory.map((c) => ({ label: c.name, amount: c.amount }))} /> : <p className="text-muted">No expenses in this period.</p>}
               </Card>

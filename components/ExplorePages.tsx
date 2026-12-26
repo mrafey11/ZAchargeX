@@ -3,15 +3,14 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowUpRight, CircleHelp, MapPin, ReceiptText, ShieldCheck, type LucideIcon } from "lucide-react";
-import { SITE } from "@/lib/site";
 import { EASE } from "@/lib/motion";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 const tiles: { href: string; label: string; big: string; text: string; icon: LucideIcon; tone: string; span: string }[] = [
-  { href: "/pricing", label: "Pricing", big: SITE.price, text: "What's included, what's quoted, and how you pay.", icon: ReceiptText, tone: "bg-white", span: "md:col-span-3" },
+  { href: "/book", label: "Free to ask", big: "Request a Quote", text: "Tell us about your EV and your home. We survey it and quote in writing.", icon: ReceiptText, tone: "bg-white", span: "md:col-span-3" },
   { href: "/safety", label: "Safety", big: "8 steps", text: "The standard every installation follows, signed off by a lead electrician.", icon: ShieldCheck, tone: "bg-pale", span: "md:col-span-3" },
   { href: "/service-area", label: "Service area", big: "Twin cities", text: "Homes across Islamabad and Rawalpindi.", icon: MapPin, tone: "bg-white", span: "md:col-span-2" },
-  { href: "/faq", label: "FAQ", big: "Answers", text: "Costs, timing, coverage and support.", icon: CircleHelp, tone: "bg-lime", span: "md:col-span-4" },
+  { href: "/faq", label: "FAQ", big: "Answers", text: "Quotes, timing, coverage and support.", icon: CircleHelp, tone: "bg-lime", span: "md:col-span-4" },
 ];
 
 /** Links into the inner pages. Each tile fills with ink on hover. */
@@ -33,7 +32,7 @@ export default function ExplorePages() {
               <Link
                 href={href}
 
-                className={`group relative flex h-full min-h-[300px] flex-col justify-between overflow-hidden rounded-[2rem] p-8 ${tone}`}
+                className={`group relative flex h-full min-h-[300px] flex-col justify-between gap-10 overflow-hidden rounded-[2rem] p-8 ${tone}`}
               >
                 <span className="absolute inset-0 origin-bottom scale-y-0 rounded-[2rem] bg-ink transition-transform duration-700 ease-expo group-hover:scale-y-100" />
                 <div className="relative flex items-start justify-between">

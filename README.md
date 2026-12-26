@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ZA ChargeX website and CRM
 
-## Getting Started
+Two things in one Next.js project:
 
-First, run the development server:
+- the **public website**: home, how it works, safety, service area, FAQ, booking, and campaign pages at `/c/...`
+- the **staff CRM** at `/admin`, for signed-in staff only
+
+All data comes from the separate `zachargex-backend` project. This one holds no secrets and no database.
+
+## Run it on your computer
+
+Start the backend first (see its README). Then, with Node.js 24:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local
+npm run dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign in to the CRM at http://localhost:3000/admin/login with the admin you created in the backend.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Settings (`.env.local`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Name | What it is |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | The website's public address, used for the sitemap and link previews |
+| `BACKEND_URL` | Where the backend runs, for example `http://localhost:4000` |
 
-## Learn More
+Both are read **when the site is built**. After changing one, build again.
 
-To learn more about Next.js, take a look at the following resources:
+The browser never talks to the backend directly. The website passes `/backend/*` on to it, which keeps login cookies on one address.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Going live
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Put the backend online first.
+2. Set both settings in your hosting's build settings.
+3. Build with `npm run build` and start with `npm run start`, or connect the repository to a host such as Vercel.
+4. Set `FRONTEND_URL` in the backend to this website's address.
+5. Replace the placeholder email address in `lib/site.ts`.
 
-## Deploy on Vercel
+## Where things are
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Path | What |
+|---|---|
+| `app/(site)`, `components/` | Public pages |
+| `lib/site.ts`, `lib/content.ts` | Phone, WhatsApp, email and most of the website's text |
+| `components/campaigns` | Campaign banner, homepage section, popup and enquiry form |
+| `app/admin`, `components/admin`, `lib/admin` | The CRM |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Two rules to keep:
+
+- **No prices on the public website.** `/pricing` redirects to `/book`.
+- **Keep the CRM separate.** Public pages never import from `components/admin` or `lib/admin`, and never link to `/admin`. CRM pages are marked `noindex`.
+
+## Checks
+
+```bash
+npm run lint
+npm run build
+```
+
+`AGENTS.md` explains where this version of Next.js differs from older ones.

@@ -4,7 +4,7 @@ export const STEPS = [
   {
     title: "Book at delivery",
     text: "Our sales executive presents the service when you collect your new EV, so charging is sorted on day one.",
-    details: ["Presented at vehicle handover", "Or book online or on WhatsApp", "Service charge paid once at booking"],
+    details: ["Presented at vehicle handover", "Or book online or on WhatsApp", "You get a written quote before you pay anything"],
   },
   {
     title: "Site survey",
@@ -13,8 +13,8 @@ export const STEPS = [
   },
   {
     title: "Written quote",
-    text: "Any materials, earthing or upgrades are quoted in writing before work starts. No surprises.",
-    details: ["Materials and cabling itemised", "Earthing or upgrades only if your home needs them", "Nothing starts without your OK"],
+    text: "Labour, materials and any earthing or upgrades are quoted in writing before work starts. No surprises.",
+    details: ["Labour, materials and cabling itemised", "Earthing or upgrades only if your home needs them", "Nothing starts without your OK"],
   },
   {
     title: "Installation",
@@ -29,9 +29,9 @@ export const STEPS = [
 ] as const;
 
 export const CHECKLIST = [
-  { title: "Booking confirmed", text: "Your details, address and payment recorded" },
+  { title: "Booking confirmed", text: "Your details and address recorded" },
   { title: "Site survey", text: "Electrical load and supply capacity assessed" },
-  { title: "Written quote", text: "Any materials, earthing or upgrades quoted before work" },
+  { title: "Written quote", text: "Labour, materials, earthing and upgrades quoted before work" },
   { title: "Earthing check", text: "Existing earthing verified, or new earthing installed" },
   { title: "Installation", text: "Charger mounted, wired and connected with protection" },
   { title: "Testing", text: "Safety tests and commissioning; checklist signed by the lead electrician" },
@@ -44,7 +44,7 @@ export const INCLUDED = [
   "Installation labour and connection of your home charger",
   "Safety testing and commissioning",
   "Handover and briefing on safe charging",
-  "Booking, scheduling and payment handled by ZA ChargeX",
+  "Booking and scheduling handled by ZA ChargeX",
 ];
 
 export const QUOTED = [
@@ -59,23 +59,28 @@ export const CITIES = [
   { name: "Rawalpindi", text: "Homes across Rawalpindi, including housing societies and private houses." },
 ];
 
-export type FaqCategory = "Pricing" | "Booking" | "Coverage" | "Support";
+export type FaqCategory = "Quotes" | "Booking" | "Coverage" | "Support";
 
 export const FAQS: { q: string; a: string; cat: FaqCategory }[] = [
   {
-    cat: "Pricing",
-    q: "What does the Rs. 30,000 cover?",
+    cat: "Quotes",
+    q: "How do I get a quote?",
+    a: "Book online or message us on WhatsApp. Our electrician visits your home for a site survey, then we send you an itemised quote in writing.",
+  },
+  {
+    cat: "Quotes",
+    q: "What does every installation include?",
     a: "The site visit and load assessment, installation labour and connection of your home charger, safety testing and commissioning, a handover briefing on safe charging, and all booking and scheduling by ZA ChargeX.",
   },
   {
-    cat: "Pricing",
-    q: "What costs extra?",
-    a: "Materials and cabling, new earthing where your home needs it, and any major electrical upgrades. These are assessed at the site survey and quoted to you in writing before any work starts.",
+    cat: "Quotes",
+    q: "What else could be on my quote?",
+    a: "Materials and cabling, new earthing where your home needs it, and any major electrical upgrades. We assess these at the site survey and list each one on your quote.",
   },
   {
-    cat: "Pricing",
-    q: "How do I pay?",
-    a: "The service charge is paid once at booking. Anything extra is quoted in writing after the site survey and is only charged if you approve it.",
+    cat: "Quotes",
+    q: "Do I pay when I book?",
+    a: "No. Booking online doesn't take any payment. You get a written quote after the site survey, and work starts only once you approve it.",
   },
   {
     cat: "Booking",
@@ -90,7 +95,7 @@ export const FAQS: { q: string; a: string; cat: FaqCategory }[] = [
   {
     cat: "Booking",
     q: "What happens after I book?",
-    a: "We call you to confirm your site survey. After the survey you get a written quote for anything extra, then we schedule your installation.",
+    a: "We call you to confirm your site survey. After the survey you get a written quote. Once you approve it, we schedule your installation.",
   },
   {
     cat: "Coverage",

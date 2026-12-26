@@ -8,14 +8,10 @@ export const SITE = {
   phoneHref: "tel:+923065559449",
   whatsapp: "923065559449", // digits only, with country code
   email: "hello@zachargex.pk", // TODO: real email
-  price: "Rs. 30,000",
-  priceValue: 30000,
-  marketPrice: "Rs. 80,000",
 };
 
 export const NAV_LINKS = [
   { href: "/how-it-works", label: "How it works" },
-  { href: "/pricing", label: "Pricing" },
   { href: "/safety", label: "Safety" },
   { href: "/service-area", label: "Service area" },
   { href: "/faq", label: "FAQ" },

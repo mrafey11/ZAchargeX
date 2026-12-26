@@ -10,7 +10,7 @@ import PageHero from "@/components/ui/PageHero";
 import FaqAccordion from "@/components/ui/FaqAccordion";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 
-const CATS: ("All" | FaqCategory)[] = ["All", "Pricing", "Booking", "Coverage", "Support"];
+const CATS: ("All" | FaqCategory)[] = ["All", "Quotes", "Booking", "Coverage", "Support"];
 
 /** FAQ page: lime hero with live search, category chips and a filtered accordion. */
 export default function FaqExplorer() {
@@ -28,7 +28,7 @@ export default function FaqExplorer() {
         tone="lime"
         align="center"
         title="Questions, answered."
-        lead="Costs, timing, coverage and support. Search below, or just ask us on WhatsApp."
+        lead="Quotes, timing, coverage and support. Search below, or just ask us on WhatsApp."
         background={<div className="dot-grid pointer-events-none absolute inset-0 opacity-40" />}
       >
         <label className="relative block w-full max-w-xl">
@@ -38,7 +38,7 @@ export default function FaqExplorer() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search, e.g. earthing, payment, Rawalpindi"
+            placeholder="Search, e.g. earthing, quote, Rawalpindi"
             className="w-full rounded-full bg-white py-5 pl-14 pr-14 text-lg shadow-[0_20px_50px_-20px_rgba(11,26,13,0.35)] outline-none ring-ink/10 transition placeholder:text-ink/40 focus:ring-4 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (

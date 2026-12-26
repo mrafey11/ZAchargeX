@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { Car, Check, Headset, House, PlugZap, ReceiptText, ShieldCheck } from "lucide-react";
-import { SITE } from "@/lib/site";
 import { EASE, hasFinePointer } from "@/lib/motion";
 import SectionHeading from "@/components/ui/SectionHeading";
 
@@ -25,7 +24,7 @@ export default function Promises() {
           <Card index={0} className="bg-mint md:col-span-4" title="One booking at delivery" text="Charging is arranged when you collect your vehicle, so you're ready on day one.">
             <DeliveryVisual />
           </Card>
-          <Card index={1} className="bg-pale md:col-span-2" title="Transparent pricing" text="A fixed service charge, and a written quote for any extra work before it starts.">
+          <Card index={1} className="bg-pale md:col-span-2" title="A written quote first" text="Everything is itemised in writing after your site survey. No work starts until you approve it.">
             <ReceiptVisual />
           </Card>
           <Card index={2} className="bg-mint md:col-span-2" title="Safe installation" text="Every job follows the same safety standard and is tested before handover.">
@@ -138,8 +137,8 @@ function Node({ icon, label, accent, badge }: { icon: React.ReactNode; label: st
 
 function ReceiptVisual() {
   const rows = [
-    { k: "Service charge", v: SITE.price },
-    { k: "Extras", v: "Quoted in writing" },
+    { k: "Installation", v: "Itemised" },
+    { k: "Materials", v: "Itemised" },
   ];
   return (
     <motion.div

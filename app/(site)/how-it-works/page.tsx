@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import JourneyVisual from "@/components/pages/how/JourneyVisual";
+import QuoteScope from "@/components/pages/how/QuoteScope";
 import StepsStory from "@/components/pages/how/StepsStory";
 import CtaBand from "@/components/CtaBand";
 
@@ -41,6 +42,8 @@ export default function HowItWorksPage() {
       </PageHero>
 
       <StepsStory />
+
+      <QuoteScope />
 
       <section className="bg-mint py-28 md:py-36">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
