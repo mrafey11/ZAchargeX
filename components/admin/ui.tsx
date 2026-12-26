@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CircleAlert, LoaderCircle, type LucideIcon } from "lucide-react";
+import { ArrowLeft, CircleAlert, LoaderCircle, type LucideIcon } from "lucide-react";
 import { sentence } from "@/lib/admin/format";
 
 const variants = {
@@ -102,6 +102,9 @@ export function Badge({ value, label }: { value: string; label?: string }) {
   );
 }
 
+/** An email that was sent is finished (green); a quotation that was sent is still waiting (blue). */
+export const EmailBadge = ({ status }: { status: string }) => <Badge value={status === "sent" ? "sent_email" : status} label={sentence(status)} />;
+
 export function Skeleton({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded-xl bg-ink/8 ${className}`} />;
 }
@@ -145,6 +148,31 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
     </div>
   );
 }
+
+/** Shows a loading or error state until the record is there. */
+export function Loaded<T>({ result, children }: { result: { data: T | undefined; error: unknown; refetch: () => unknown }; children: (data: T) => React.ReactNode }) {
+  if (result.data !== undefined) return children(result.data);
+  if (result.error) return <ErrorState error={result.error} onRetry={() => void result.refetch()} />;
+  return <PageSkeleton />;
+}
+
+export const BackLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <Link href={href} className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
+    <ArrowLeft className="h-4 w-4" /> {children}
+  </Link>
+);
+
+export const PhoneLink = ({ phone }: { phone: string }) => (
+  <a href={`tel:${phone}`} className="hover:text-leaf hover:underline">
+    {phone}
+  </a>
+);
+
+export const EmailLink = ({ email }: { email: string }) => (
+  <a href={`mailto:${email}`} className="hover:text-leaf hover:underline">
+    {email}
+  </a>
+);
 
 /** Label and value pairs on detail pages. Empty values show a dash. */
 export function Details({ items }: { items: [label: string, value: React.ReactNode][] }) {

@@ -7,6 +7,9 @@ import type { Settings, User } from "./types";
 
 export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => api.get<{ user: User }>("/auth/me").then((r) => r.user), staleTime: 60_000 });
 
+/** One record, by its API path. */
+export const useRecord = <T,>(path: string) => useQuery({ queryKey: [path], queryFn: ({ signal }) => api.get<T>(path, signal) });
+
 export const useSettings = () => useQuery({ queryKey: ["/settings"], queryFn: ({ signal }) => api.get<Settings>("/settings", signal) });
 
 /**

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Search, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { api, query } from "@/lib/admin/api";
 import type { Page } from "@/lib/admin/types";
 import { Button, EmptyState, ErrorState, Skeleton } from "./ui";
@@ -40,6 +40,9 @@ export function Filters({ children, placeholder }: { children?: React.ReactNode;
   const { get, set } = useFilters();
   const applied = get("search");
   const [text, setText] = useState(applied);
+  const [open, setOpen] = useState(false);
+  const { all } = useFilters();
+  const active = Object.keys(all).filter((k) => k !== "page" && k !== "search").length;
 
   // Search a moment after typing stops.
   useEffect(() => {
@@ -51,7 +54,7 @@ export function Filters({ children, placeholder }: { children?: React.ReactNode;
 
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
-      <label className="relative min-w-56 flex-1 sm:max-w-sm">
+      <label className="relative min-w-0 flex-1 md:min-w-72 md:max-w-sm">
         <span className="sr-only">Search</span>
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <input
@@ -62,7 +65,15 @@ export function Filters({ children, placeholder }: { children?: React.ReactNode;
           className="h-11 w-full rounded-full border border-ink/10 bg-white pl-11 pr-4 text-[15px] outline-none transition placeholder:text-ink/45 focus:border-lime focus:ring-4 focus:ring-lime/20"
         />
       </label>
-      {children}
+      {children && (
+        <>
+          {/* On phones the filters stay folded away until asked for. */}
+          <Button variant={active ? "primary" : "outline"} icon={SlidersHorizontal} aria-expanded={open} onClick={() => setOpen((o) => !o)} className="md:hidden">
+            Filters{active ? ` (${active})` : ""}
+          </Button>
+          <div className={`${open ? "flex" : "hidden"} w-full flex-wrap gap-2 md:contents`}>{children}</div>
+        </>
+      )}
     </div>
   );
 }

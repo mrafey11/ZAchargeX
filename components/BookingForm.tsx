@@ -2,29 +2,43 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowRight, Calendar, Car, Check, ChevronDown, Info, LoaderCircle, Phone, RotateCcw, User } from "lucide-react";
+import { ArrowRight, Calendar, Car, Check, ChevronDown, Info, LoaderCircle, Mail, MapPin, MessageSquare, Phone, PlugZap, RotateCcw, User } from "lucide-react";
 import { SITE, whatsappLink } from "@/lib/site";
 import { EASE } from "@/lib/motion";
 import {
   AREAS,
+  CHARGER_INTERESTS,
   VEHICLES,
+  checkBooking,
   todayISO,
-  validateBooking,
   type BookingErrors,
   type BookingInput,
-  type BookingResponse,
 } from "@/lib/booking";
+import { sendPublicForm, useSubmission } from "@/lib/public-form";
 import Reveal from "@/components/ui/Reveal";
 import TextReveal from "@/components/motion/TextReveal";
 import Magnetic from "@/components/motion/Magnetic";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 
-const empty: BookingInput = { name: "", phone: "", vehicle: "", date: "", area: "" };
+const empty: BookingInput = { name: "", phone: "", email: "", vehicle: "", deliveryDate: "", area: "", address: "", chargerInterest: "", message: "" };
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; id: string } | { kind: "failed"; message: string };
 
 const bookingMessage = (f: BookingInput) =>
-  `New charger booking\nName: ${f.name}\nPhone: ${f.phone}\nVehicle: ${f.vehicle}\nDelivery date: ${f.date}\nArea: ${f.area}`;
+  [
+    "New charger booking",
+    `Name: ${f.name}`,
+    `Phone: ${f.phone}`,
+    f.email && `Email: ${f.email}`,
+    `Vehicle: ${f.vehicle}`,
+    `Delivery date: ${f.deliveryDate}`,
+    `Area: ${f.area}`,
+    f.address && `Address: ${f.address}`,
+    f.chargerInterest && `Charger: ${f.chargerInterest}`,
+    f.message && `Message: ${f.message}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
 export default function BookingForm() {
   const [form, setForm] = useState<BookingInput>(empty);
@@ -32,6 +46,8 @@ export default function BookingForm() {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const honeypot = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
+  const inFlight = useRef(false);
+  const submission = useSubmission();
 
   // Today's date is set after hydration (it can't be part of the prerendered HTML).
   useEffect(() => {
@@ -45,37 +61,36 @@ export default function BookingForm() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const check = validateBooking(form);
-    if (!check.ok) {
-      setErrors(check.errors);
-      document.getElementById(`bk-${Object.keys(check.errors)[0]}`)?.focus();
+    if (inFlight.current) return;
+    const found = checkBooking(form);
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) {
+      document.getElementById(`bk-${first}`)?.focus();
       return;
     }
 
+    inFlight.current = true;
     setStatus({ kind: "sending" });
-    try {
-      const res = await fetch("/api/booking", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...check.data, company: honeypot.current?.value ?? "" }),
-      });
-      const data = (await res.json().catch(() => null)) as BookingResponse | null;
-
-      if (res.ok && data?.ok) {
-        setStatus({ kind: "sent", id: data.id });
-        return;
-      }
-      if (data && !data.ok && data.errors) setErrors(data.errors);
-      setStatus({ kind: "failed", message: data && !data.ok ? data.message : "Something went wrong. Please try again." });
-    } catch {
-      setStatus({ kind: "failed", message: "You appear to be offline. Please try again, or send your booking on WhatsApp." });
+    const result = await sendPublicForm<{ reference: string }>("/bookings", {
+      ...form,
+      ...submission.read(),
+      company: honeypot.current?.value ?? "",
+    });
+    inFlight.current = false;
+    if (result.ok) {
+      setStatus({ kind: "sent", id: result.data.reference });
+      return;
     }
+    setErrors(result.errors);
+    setStatus({ kind: "failed", message: result.message });
   };
 
   const reset = () => {
     setForm(empty);
     setErrors({});
     setStatus({ kind: "idle" });
+    submission.renew();
   };
 
   const sending = status.kind === "sending";
@@ -92,7 +107,7 @@ export default function BookingForm() {
           </TextReveal>
           <Reveal delay={0.15}>
             <p className="mt-6 max-w-md text-lg text-ink/70">
-              Tell us about your delivery and we&apos;ll schedule your site survey. Installation from {SITE.price}.
+              Tell us about your delivery and we&apos;ll schedule your site survey. You get a written quote before any work starts.
             </p>
           </Reveal>
           <Reveal delay={0.25} className="mt-10 space-y-3">
@@ -172,7 +187,7 @@ export default function BookingForm() {
                     />
                   </Field>
 
-                  <Field id="phone" label="Phone number" error={errors.phone} icon={<Phone className="h-5 w-5" />} className="sm:col-span-2">
+                  <Field id="phone" label="Phone number" error={errors.phone} icon={<Phone className="h-5 w-5" />}>
                     <input
                       id="bk-phone"
                       type="tel"
@@ -184,6 +199,21 @@ export default function BookingForm() {
                       autoComplete="tel"
                       aria-invalid={!!errors.phone}
                       aria-describedby={errors.phone ? "bk-phone-err" : undefined}
+                    />
+                  </Field>
+
+                  <Field id="email" label="Email" optional error={errors.email} icon={<Mail className="h-5 w-5" />}>
+                    <input
+                      id="bk-email"
+                      type="email"
+                      className={inputClass(!!errors.email)}
+                      placeholder="you@example.com"
+                      maxLength={254}
+                      value={form.email}
+                      onChange={(e) => update("email", e.target.value)}
+                      autoComplete="email"
+                      aria-invalid={!!errors.email}
+                      aria-describedby={errors.email ? "bk-email-err" : undefined}
                     />
                   </Field>
 
@@ -204,17 +234,17 @@ export default function BookingForm() {
                     <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                   </Field>
 
-                  <Field id="date" label="Delivery date" error={errors.date} icon={<Calendar className="h-5 w-5" />}>
+                  <Field id="deliveryDate" label="Delivery date" error={errors.deliveryDate} icon={<Calendar className="h-5 w-5" />}>
                     <input
-                      id="bk-date"
+                      id="bk-deliveryDate"
                       ref={dateRef}
                       type="date"
                       // Hide the browser's own calendar icon but keep it clickable across the whole field
-                      className={`${inputClass(!!errors.date)} relative [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0`}
-                      value={form.date}
-                      onChange={(e) => update("date", e.target.value)}
-                      aria-invalid={!!errors.date}
-                      aria-describedby={errors.date ? "bk-date-err" : undefined}
+                      className={`${inputClass(!!errors.deliveryDate)} relative [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0`}
+                      value={form.deliveryDate}
+                      onChange={(e) => update("deliveryDate", e.target.value)}
+                      aria-invalid={!!errors.deliveryDate}
+                      aria-describedby={errors.deliveryDate ? "bk-deliveryDate-err" : undefined}
                     />
                   </Field>
 
@@ -264,6 +294,51 @@ export default function BookingForm() {
                     <FieldError id="bk-area-err" error={errors.area} />
                   </fieldset>
 
+                  <Field id="address" label="Address" optional error={errors.address} icon={<MapPin className="h-5 w-5" />} className="sm:col-span-2">
+                    <input
+                      id="bk-address"
+                      className={inputClass(!!errors.address)}
+                      placeholder="House, street and sector"
+                      maxLength={300}
+                      value={form.address}
+                      onChange={(e) => update("address", e.target.value)}
+                      autoComplete="street-address"
+                      aria-invalid={!!errors.address}
+                      aria-describedby={errors.address ? "bk-address-err" : undefined}
+                    />
+                  </Field>
+
+                  <Field id="chargerInterest" label="Do you have a charger?" optional error={errors.chargerInterest} icon={<PlugZap className="h-5 w-5" />} className="sm:col-span-2">
+                    <select
+                      id="bk-chargerInterest"
+                      className={`${inputClass(!!errors.chargerInterest)} appearance-none pr-10`}
+                      value={form.chargerInterest}
+                      onChange={(e) => update("chargerInterest", e.target.value)}
+                      aria-invalid={!!errors.chargerInterest}
+                      aria-describedby={errors.chargerInterest ? "bk-chargerInterest-err" : undefined}
+                    >
+                      <option value="">Choose one</option>
+                      {CHARGER_INTERESTS.map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                  </Field>
+
+                  <Field id="message" label="Message" optional tall error={errors.message} icon={<MessageSquare className="h-5 w-5" />} className="sm:col-span-2">
+                    <textarea
+                      id="bk-message"
+                      rows={3}
+                      className={`${inputClass(!!errors.message)} block resize-y`}
+                      placeholder="Anything we should know about your home or parking?"
+                      maxLength={1000}
+                      value={form.message}
+                      onChange={(e) => update("message", e.target.value)}
+                      aria-invalid={!!errors.message}
+                      aria-describedby={errors.message ? "bk-message-err" : undefined}
+                    />
+                  </Field>
+
                   <AnimatePresence>
                     {status.kind === "failed" && (
                       <motion.div
@@ -293,7 +368,6 @@ export default function BookingForm() {
                     <button
                       type="submit"
                       disabled={sending}
-
                       className="group relative mt-2 flex w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-ink px-8 py-5 text-lg font-semibold text-white transition disabled:opacity-70"
                     >
                       <span className="absolute inset-0 translate-y-full bg-lime transition-transform duration-700 ease-expo group-hover:translate-y-0 group-disabled:translate-y-full" />
@@ -312,7 +386,7 @@ export default function BookingForm() {
                     </button>
                   </Magnetic>
                   <p className="text-center text-xs text-muted sm:col-span-2">
-                    Service charge from {SITE.price}. Materials and earthing quoted separately in writing.
+                    Nothing to pay now. We&apos;ll call you to confirm your site survey.
                   </p>
                 </motion.form>
               )}
@@ -334,6 +408,8 @@ function Field({
   label,
   error,
   icon,
+  optional,
+  tall,
   className = "",
   children,
 }: {
@@ -341,6 +417,9 @@ function Field({
   label: string;
   error?: string;
   icon: React.ReactNode;
+  optional?: boolean;
+  /** Keeps the icon on the first line of a multi-line field. */
+  tall?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -348,9 +427,10 @@ function Field({
     <div className={className}>
       <label htmlFor={`bk-${id}`} className="mb-2 block text-sm font-medium text-ink/70">
         {label}
+        {optional && <span className="font-normal text-muted"> (optional)</span>}
       </label>
       <div className="relative">
-        <span className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-muted">{icon}</span>
+        <span className={`pointer-events-none absolute left-4 z-10 text-muted ${tall ? "top-[1.15rem]" : "top-1/2 -translate-y-1/2"}`}>{icon}</span>
         {children}
       </div>
       <FieldError id={`bk-${id}-err`} error={error} />
