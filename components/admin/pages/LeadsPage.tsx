@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Inbox, Plus } from "lucide-react";
 import { dateTime, day, today } from "@/lib/admin/format";
-import { LEAD_STATUSES, options, SOURCE_OPTIONS, sourceLabel } from "@/lib/admin/labels";
+import { LEAD_STATUSES, NOT_SPECIFIED, options, SOURCE_OPTIONS, sourceLabel } from "@/lib/admin/labels";
 import type { Lead } from "@/lib/admin/types";
 import { DataList, FilterDate, Filters, FilterSelect, useFilters, usePage } from "../data-list";
+import { InstallationCell, InstallationFilters } from "../installation";
 import LeadDialog, { useAssignable } from "../LeadDialog";
 import { Badge, Button, PageHeader } from "../ui";
 
@@ -29,6 +30,7 @@ export default function LeadsPage() {
           label="Assigned to anyone"
           options={[{ value: "me", label: "Assigned to me" }, { value: "none", label: "Not assigned" }, ...(staff.data ?? []).map((s) => ({ value: s.id, label: s.fullName }))]}
         />
+        <InstallationFilters />
         <FilterSelect name="followUp" label="Any follow-up" options={[{ value: "due", label: "Follow-up due" }]} />
         <FilterDate name="from" label="From" />
         <FilterDate name="to" label="To" />
@@ -47,6 +49,8 @@ export default function LeadsPage() {
             ),
           },
           { label: "Contact", cell: (l) => l.phone ?? l.email },
+          { label: "Car", cell: (l) => l.vehicleLabel || <span className="text-muted">{NOT_SPECIFIED}</span> },
+          { label: "Package", cell: (l) => <InstallationCell of={l} /> },
           { label: "Status", cell: (l) => <Badge value={l.status} /> },
           { label: "Source", cell: (l) => l.campaignTitle ?? sourceLabel(l.source) },
           { label: "Assigned", cell: (l) => l.assignedName ?? <span className="text-muted">Nobody</span> },

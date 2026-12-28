@@ -34,8 +34,12 @@ export function EditInvoicePage() {
       <Loaded result={invoice}>
         {(i) => (
           <>
-            <PageHeader title={`Edit ${i.number}`} text={i.status === "draft" ? undefined : "This invoice was already issued, so changes can't be saved."} />
-            <Loaded result={settings}>{(s) => <DocumentEditor key={fresh} kind="invoice" settings={s} existing={i} />}</Loaded>
+            <PageHeader title={`Edit ${i.number}`} />
+            {i.status === "draft" ? (
+              <Loaded result={settings}>{(s) => <DocumentEditor key={fresh} kind="invoice" settings={s} existing={i} />}</Loaded>
+            ) : (
+              <p className="rounded-2xl bg-amber-100 px-5 py-3.5 font-medium text-amber-900">This invoice was already issued, so it is locked. Cancel it and make a new one to change it.</p>
+            )}
           </>
         )}
       </Loaded>

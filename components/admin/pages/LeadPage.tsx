@@ -8,8 +8,8 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/admin/api";
 import { dateOf, dateTime, day, today } from "@/lib/admin/format";
-import { useAction, useRecord } from "@/lib/admin/hooks";
-import { LEAD_STATUSES, options, sourceLabel } from "@/lib/admin/labels";
+import { useAction, usePackages, useRecord } from "@/lib/admin/hooks";
+import { chargerLabel, LEAD_STATUSES, NOT_SPECIFIED, options, packageLabel, sourceLabel } from "@/lib/admin/labels";
 import type { LeadDetail } from "@/lib/admin/types";
 import { SentEmailRow } from "../DocumentView";
 import { ConfirmDialog } from "../feedback";
@@ -33,6 +33,7 @@ function LeadView({ lead }: { lead: LeadDetail }) {
   const router = useRouter();
   const [open, setOpen] = useState<"edit" | "convert" | null>(null);
   const staff = useAssignable();
+  const packages = usePackages();
   const change = useAction((body: Record<string, unknown>) => api.patch(`/leads/${lead.id}`, body), { success: "Lead updated", toastErrors: true });
   const convert = useAction(() => api.post<{ customerId: string }>(`/leads/${lead.id}/convert`), {
     success: "Converted to a customer",
@@ -108,10 +109,12 @@ function LeadView({ lead }: { lead: LeadDetail }) {
                 ["Email", lead.email && <EmailLink key="e" email={lead.email} />],
                 ["Address", lead.address],
                 ["City", lead.city],
-                ["Charger interest", lead.chargerInterest],
+                ["Car", lead.vehicleLabel || NOT_SPECIFIED],
+                ["Charger type", chargerLabel(lead.chargerKw)],
+                ["Package", packageLabel(lead.packageKey, packages.data?.packages)],
+                ["Has a charger?", lead.chargerInterest],
                 ...(lead.booking
                   ? ([
-                      ["Vehicle", lead.booking.vehicle],
                       ["EV delivery date", day(lead.booking.deliveryDate)],
                       ["Booking reference", lead.booking.reference],
                     ] as [string, string][])

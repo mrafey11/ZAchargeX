@@ -37,8 +37,12 @@ export function EditQuotationPage() {
       <Loaded result={quotation}>
         {(q) => (
           <>
-            <PageHeader title={`Edit ${q.number}`} text={q.status === "draft" ? undefined : "This was already sent. Saving turns it back into a draft, so send it again afterwards."} />
-            <Loaded result={settings}>{(s) => <DocumentEditor key={fresh} kind="quotation" settings={s} existing={q} />}</Loaded>
+            <PageHeader title={`Edit ${q.number}`} />
+            {q.status === "draft" ? (
+              <Loaded result={settings}>{(s) => <DocumentEditor key={fresh} kind="quotation" settings={s} existing={q} />}</Loaded>
+            ) : (
+              <p className="rounded-2xl bg-amber-100 px-5 py-3.5 font-medium text-amber-900">This quotation was already sent, so it is locked. Go back and use &quot;Create revised quotation&quot; to change it.</p>
+            )}
           </>
         )}
       </Loaded>

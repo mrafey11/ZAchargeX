@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/admin/feedback";
 import { api, ApiError, type FieldErrors } from "./api";
-import type { Settings, User } from "./types";
+import type { Options } from "@/lib/booking";
+import type { Packages, Settings, User } from "./types";
 
 export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => api.get<{ user: User }>("/auth/me").then((r) => r.user), staleTime: 60_000 });
 
@@ -22,6 +23,13 @@ export function useFreshKey() {
 }
 
 export const useSettings = () => useQuery({ queryKey: ["/settings"], queryFn: ({ signal }) => api.get<Settings>("/settings", signal) });
+
+/** Packages with every charger version, and why any of them can't be chosen now. */
+export const usePackages = () => useQuery({ queryKey: ["/packages"], queryFn: ({ signal }) => api.get<Packages>("/packages", signal), staleTime: 60_000 });
+
+/** The one list of cars, shared with the website. */
+export const useCars = () =>
+  useQuery({ queryKey: ["/public/options"], queryFn: ({ signal }) => api.get<Options>("/public/options", signal), staleTime: 600_000, select: (o) => o.cars });
 
 /**
  * Saves something, then refreshes what is on screen.

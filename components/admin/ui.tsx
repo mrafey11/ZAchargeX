@@ -91,13 +91,16 @@ const tones: Record<string, string> = {
   won: "bg-pale text-leaf", accepted: "bg-pale text-leaf", paid: "bg-pale text-leaf", sent_email: "bg-pale text-leaf", active: "bg-pale text-leaf",
   new: "bg-sky-100 text-sky-800", sent: "bg-sky-100 text-sky-800", contacted: "bg-sky-100 text-sky-800", scheduled: "bg-sky-100 text-sky-800", sending: "bg-sky-100 text-sky-800",
   quoted: "bg-amber-100 text-amber-800", partially_paid: "bg-amber-100 text-amber-800", pending: "bg-amber-100 text-amber-800", paused: "bg-amber-100 text-amber-800",
+  on: "bg-pale text-leaf",
   overdue: "bg-red-100 text-red-700", rejected: "bg-red-100 text-red-700", failed: "bg-red-100 text-red-700", lost: "bg-red-100 text-red-700",
 };
+
+const NAMES: Record<string, string> = { superseded: "Replaced" };
 
 export function Badge({ value, label }: { value: string; label?: string }) {
   return (
     <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${tones[value] ?? "bg-ink/8 text-ink/70"}`}>
-      {label ?? sentence(value)}
+      {label ?? NAMES[value] ?? sentence(value)}
     </span>
   );
 }

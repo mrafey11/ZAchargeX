@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import type { FieldErrors } from "@/lib/admin/api";
 
@@ -10,6 +10,18 @@ const control = (invalid: boolean) =>
   }`;
 
 type Common = { label: string; name: string; errors?: FieldErrors; hint?: string; className?: string; optional?: boolean; hideLabel?: boolean };
+
+type Option = { value: string; label: string; group?: string };
+/** Neighbouring options with the same group, in order. */
+function grouped(options: Option[]) {
+  const out: [string | undefined, Option[]][] = [];
+  for (const o of options) {
+    const last = out.at(-1);
+    if (last && last[0] === o.group) last[1].push(o);
+    else out.push([o.group, [o]]);
+  }
+  return out;
+}
 
 /** Label, control, hint and error, wired together for screen readers. */
 function Field({ label, name, errors, hint, className = "", optional, hideLabel, children }: Common & { children: (props: { id: string; "aria-invalid": boolean; "aria-describedby"?: string }) => React.ReactNode }) {
@@ -47,18 +59,39 @@ export function Textarea(props: Common & Omit<React.TextareaHTMLAttributes<HTMLT
   return <Field {...field}>{(a) => <textarea {...a} name={field.name} rows={3} {...rest} className={`${control(a["aria-invalid"])} py-2.5 leading-relaxed`} />}</Field>;
 }
 
-export function Select({ options, ...props }: Common & Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "className"> & { options: { value: string; label: string }[] }) {
+export function Check({ label, hint, className = "", ...rest }: { label: React.ReactNode; hint?: string; className?: string } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "className">) {
+  return (
+    <label className={`flex items-start gap-3 ${className}`}>
+      <input type="checkbox" {...rest} className="mt-0.5 h-5 w-5 shrink-0 accent-leaf" />
+      <span className="min-w-0">
+        <span className="font-medium">{label}</span>
+        {hint && <span className="block text-sm text-muted">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+export function Select({ options, ...props }: Common & Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "className"> & { options: { value: string; label: string; group?: string }[] }) {
   const [field, rest] = split(props);
   return (
     <Field {...field}>
       {(a) => (
         <div className="relative">
           <select {...a} name={field.name} {...rest} className={`${control(a["aria-invalid"])} h-11 appearance-none pr-10`}>
-            {options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
+            {grouped(options).map(([group, list]) => {
+              const items = list.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ));
+              return group ? (
+                <optgroup key={group} label={group}>
+                  {items}
+                </optgroup>
+              ) : (
+                <Fragment key={list[0].value}>{items}</Fragment>
+              );
+            })}
           </select>
           <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         </div>

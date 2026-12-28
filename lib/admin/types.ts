@@ -1,3 +1,5 @@
+import type { PackageKey } from "@/lib/booking";
+
 export type Role = "admin" | "sales" | "accounts";
 
 export type Page<T> = { data: T[]; page: number; pageSize: number; total: number };
@@ -13,6 +15,10 @@ export type Settings = {
   email: string;
   website: string;
   taxNumber: string;
+  bankTitle: string;
+  bankName: string;
+  bankAccount: string;
+  /** Anything else about paying. */
   bankDetails: string;
   quotationTerms: string;
   invoiceTerms: string;
@@ -20,6 +26,9 @@ export type Settings = {
   invoiceDueDays: number;
   defaultTaxPercent: string;
 };
+
+/** What the customer asked for. Records from before packages existed have nulls. */
+export type Installation = { chargerKw: number | null; packageKey: PackageKey | "not_sure" | null };
 
 export type LeadStatus = "new" | "contacted" | "quoted" | "won" | "lost";
 export type LeadSource = "website" | "campaign" | "whatsapp" | "phone" | "referral" | "walk_in" | "other";
@@ -33,6 +42,10 @@ export type LeadFields = {
   address: string;
   city: string;
   chargerInterest: string;
+  vehicle: string;
+  vehicleOther: string;
+  /** The car as people read it: the typed name when "Other" was chosen. */
+  vehicleLabel: string;
   message: string;
   source: LeadSource;
   campaignId: string | null;
@@ -42,14 +55,14 @@ export type LeadFields = {
   assignedName: string | null;
   createdAt: string;
   updatedAt: string;
-};
+} & Installation;
 
 export type Lead = LeadFields & { nextFollowUp: string | null; enquiryCount: number };
 
 export type LinkedDocument = { id: string; number: string; status: string; total: string; balance?: string; createdAt?: string; issueDate?: string };
 
 export type LeadDetail = LeadFields & {
-  booking: { reference: string; vehicle: string; deliveryDate: string; area: string } | null;
+  booking: ({ reference: string; vehicle: string; deliveryDate: string; area: string } & Installation) | null;
   knownCustomer: { id: string; name: string } | null;
   otherEnquiries: { id: string; name: string; status: LeadStatus; source: LeadSource; message: string; createdAt: string }[];
   activities: { id: string; kind: string; body: string; by: string | null; at: string }[];
@@ -70,7 +83,7 @@ export type Booking = {
   area: string;
   leadStatus: LeadStatus;
   createdAt: string;
-};
+} & Installation;
 
 export type Customer = {
   id: string;
@@ -85,6 +98,8 @@ export type Customer = {
 };
 
 export type CustomerDetail = Customer & {
+  /** From their latest enquiry. */
+  installation: ({ vehicleLabel: string } & Installation) | null;
   leads: { id: string; status: LeadStatus; source: LeadSource; message: string; createdAt: string }[];
   quotations: LinkedDocument[];
   invoices: LinkedDocument[];
@@ -109,6 +124,46 @@ export type LineItem = { description: string; quantity: string; unitPrice: strin
 
 export type Totals = { subtotal: string; discountTotal: string; taxTotal: string; total: string };
 
+export type ContentItem = { description: string; brand: string; quantity: string; unit: string };
+export type Section = { title: string; items: ContentItem[] };
+/** One price for everything in its sections. */
+export type DocumentGroup = { key: string; title: string; price: string; sections: Section[]; isAddon: boolean; selected: boolean };
+
+export type PackageContent = {
+  packageKey: PackageKey;
+  chargerKw: number;
+  jobDescription: string;
+  groups: DocumentGroup[];
+  discountType: "amount" | "percent";
+  discountValue: string;
+  taxPercent: string;
+};
+
+/** A package ready to put into a quotation or an invoice. */
+export type PackageFill = PackageContent & { packageName: string; quotationTerms: string; invoiceTerms: string; validUntil: string; dueDate: string };
+
+export type PackageInfo = { key: PackageKey; name: string; bestFor: string; isActive: boolean };
+export type PriceGroup = { id: string; chargerKw: number; key: string; title: string; price: string; sections: Section[] };
+export type PackageVersion = {
+  id: string;
+  packageKey: PackageKey;
+  chargerKw: number;
+  isActive: boolean;
+  jobDescription: string;
+  discountType: "amount" | "percent";
+  discountValue: string;
+  validDays: number | null;
+  terms: string | null;
+  groups: { groupId: string; isAddon: boolean; onByDefault: boolean }[];
+  /** What is still missing before it can be switched on. */
+  incomplete: string | null;
+  /** Why staff can't choose it now. */
+  unavailable: string | null;
+};
+export type Packages = { chargers: number[]; packages: PackageInfo[]; groups: PriceGroup[]; versions: PackageVersion[] };
+
+export type Send = { id: string; channel: "email" | "whatsapp" | "other"; recipient: string; at: string; by: string | null };
+
 export type SentEmail = { id: string; to: string; status: string; error: string | null; createdAt: string; sentAt: string | null };
 
 type DocumentBase = Totals & {
@@ -118,6 +173,17 @@ type DocumentBase = Totals & {
   clientPhone: string | null;
   clientEmail: string | null;
   clientAddress: string;
+  clientCity: string;
+  vehicle: string;
+  chargerKw: number | null;
+  packageKey: PackageKey | null;
+  /** Empty for custom documents. */
+  packageName: string;
+  jobDescription: string;
+  discountType: "amount" | "percent";
+  discountValue: string;
+  taxPercent: string;
+  showQuantities: boolean;
   issueDate: string;
   notes: string;
   terms: string;
@@ -125,18 +191,32 @@ type DocumentBase = Totals & {
   createdAt: string;
 };
 
-type WithItems = { items: (LineItem & { id: string; lineTotal: string })[]; emails: SentEmail[] };
+type Contents = {
+  /** Null for custom documents, which have items instead. */
+  groups: DocumentGroup[] | null;
+  items: (LineItem & { id: string; lineTotal: string })[];
+  emails: SentEmail[];
+  sends: Send[];
+};
+
+export type EarthingCheck = "checked" | "site_visit";
 
 export type Quotation = DocumentBase & {
   leadId: string | null;
   customerId: string | null;
   validUntil: string;
   decidedAt: string | null;
-  status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+  earthingCheck: EarthingCheck | null;
+  status: "draft" | "sent" | "accepted" | "rejected" | "expired" | "superseded";
   invoiceId: string | null;
   invoiceNumber: string | null;
 };
-export type QuotationDetail = Quotation & WithItems;
+export type QuotationDetail = Quotation &
+  Contents & {
+    needsEarthingCheck: boolean;
+    invoiceStatus: string | null;
+    revisions: { id: string; number: string; status: string }[];
+  };
 
 export type Invoice = DocumentBase & {
   quotationId: string | null;
@@ -161,7 +241,7 @@ export type InvoicePayment = {
   voidedAt: string | null;
   voidReason: string | null;
 };
-export type InvoiceDetail = Invoice & WithItems & { payments: InvoicePayment[] };
+export type InvoiceDetail = Invoice & Contents & { payments: InvoicePayment[] };
 
 export type Payment = InvoicePayment & { invoiceId: string; invoiceNumber: string; clientName: string; createdAt: string };
 

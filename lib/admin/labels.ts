@@ -1,5 +1,6 @@
+import { NOT_SURE } from "@/lib/booking";
 import { sentence } from "./format";
-import type { LeadSource, LeadStatus, Placement } from "./types";
+import type { LeadSource, LeadStatus, PackageInfo, Placement } from "./types";
 
 export const LEAD_STATUSES: LeadStatus[] = ["new", "contacted", "quoted", "won", "lost"];
 
@@ -14,6 +15,18 @@ const SOURCES: Record<LeadSource, string> = {
 };
 export const sourceLabel = (source: LeadSource) => SOURCES[source];
 export const SOURCE_OPTIONS = Object.entries(SOURCES).map(([value, label]) => ({ value, label }));
+
+export const NOT_SPECIFIED = "Not specified";
+export const chargerLabel = (kw: number | null) => (kw ? `${kw} kW` : NOT_SPECIFIED);
+export const packageLabel = (key: string | null, packages: PackageInfo[] = []) =>
+  key === null ? NOT_SPECIFIED : key === NOT_SURE.key ? "Not sure, wants advice" : (packages.find((p) => p.key === key)?.name ?? "…");
+
+export const QUOTATION_STATUSES = [...["draft", "sent", "accepted", "rejected", "expired"].map((value) => ({ value, label: sentence(value) })), { value: "superseded", label: "Replaced" }];
+
+export const EARTHING_CHECKS = { checked: "Existing earthing checked", site_visit: "To be checked at site visit" } as const;
+
+const CHANNELS = { email: "Email", whatsapp: "WhatsApp", other: "Handed over another way" } as const;
+export const channelLabel = (channel: keyof typeof CHANNELS) => CHANNELS[channel];
 
 export const options = (values: readonly string[]) => values.map((value) => ({ value, label: sentence(value) }));
 

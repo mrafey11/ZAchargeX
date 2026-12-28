@@ -26,11 +26,11 @@ function toBackend(request: NextRequest) {
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  if (pathname.startsWith("/backend/")) return toBackend(request);
+  if (pathname.startsWith("/backend/") || pathname.startsWith("/d/")) return toBackend(request);
   if (OPEN_PAGES.includes(pathname) || request.cookies.has("zx_refresh")) return NextResponse.next();
   const login = new URL("/admin/login", request.url);
   if (pathname !== "/admin") login.searchParams.set("next", pathname + search);
   return NextResponse.redirect(login);
 }
 
-export const config = { matcher: ["/admin", "/admin/:path*", "/backend/:path*"] };
+export const config = { matcher: ["/admin", "/admin/:path*", "/backend/:path*", "/d/:token"] };

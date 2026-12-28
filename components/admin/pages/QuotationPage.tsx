@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Check, Mail, Pencil, ReceiptText, RotateCcw, Send, X } from "lucide-react";
+import { Check, FilePlus2, Pencil, ReceiptText, RotateCcw, X } from "lucide-react";
 import { api } from "@/lib/admin/api";
 import { dateTime, day } from "@/lib/admin/format";
 import { useAction, useMe, useRecord } from "@/lib/admin/hooks";
+import { chargerLabel, EARTHING_CHECKS } from "@/lib/admin/labels";
 import type { QuotationDetail } from "@/lib/admin/types";
-import { DocumentItems, EmailsCard, PdfButton, SendDialog } from "../DocumentView";
+import { DocumentItems, EmailsCard, PdfButton, SendButtons, SendsCard } from "../DocumentView";
 import { ConfirmDialog } from "../feedback";
+import { LinkedRows } from "../linked";
 import { BackLink, Badge, Button, ButtonLink, Card, Details, Loaded, PageHeader } from "../ui";
 
 export default function QuotationPage() {
@@ -26,7 +28,7 @@ export default function QuotationPage() {
 function QuotationView({ q }: { q: QuotationDetail }) {
   const router = useRouter();
   const { data: me } = useMe();
-  const [open, setOpen] = useState<"send" | "reject" | null>(null);
+  const [open, setOpen] = useState<"reject" | null>(null);
   const path = `/quotations/${q.id}`;
   const move = useAction((status: string) => api.post(`${path}/status`, { status }), { success: "Quotation updated", toastErrors: true, onDone: () => setOpen(null) });
   const convert = useAction(() => api.post<{ invoiceId: string }>(`${path}/convert`), {
@@ -34,8 +36,10 @@ function QuotationView({ q }: { q: QuotationDetail }) {
     toastErrors: true,
     onDone: ({ invoiceId }) => router.push(`/admin/invoices/${invoiceId}`),
   });
+  const revise = useAction(() => api.post<{ id: string }>(`${path}/revise`), { success: "Revised quotation created as a draft", toastErrors: true, onDone: ({ id }) => router.push(`/admin/quotations/${id}/edit`) });
   const canInvoice = me?.role !== "sales";
-  const editable = q.status === "draft" || q.status === "sent" || q.status === "expired";
+  const invoiced = !!q.invoiceId && q.invoiceStatus !== "cancelled";
+  const canRevise = q.status !== "draft" && q.status !== "superseded" && !invoiced;
 
   return (
     <>
@@ -47,22 +51,23 @@ function QuotationView({ q }: { q: QuotationDetail }) {
           </span>
         }
       >
-        <PdfButton path={path} />
-        {editable && (
-          <ButtonLink variant="outline" icon={Pencil} href={`/admin/quotations/${q.id}/edit`}>
-            Edit
-          </ButtonLink>
-        )}
+        <PdfButton path={path} number={q.number} />
         {q.status === "draft" && (
-          <Button variant="outline" icon={Check} busy={move.busy} onClick={() => move.run("sent")}>
-            Mark as sent
+          <>
+            <ButtonLink variant="outline" icon={Pencil} href={`/admin/quotations/${q.id}/edit`}>
+              Edit
+            </ButtonLink>
+            <Button variant="outline" icon={Check} busy={move.busy} onClick={() => move.run("sent")}>
+              Mark as sent
+            </Button>
+          </>
+        )}
+        {canRevise && (
+          <Button variant="outline" icon={FilePlus2} busy={revise.busy} onClick={() => revise.run(undefined)}>
+            Create revised quotation
           </Button>
         )}
-        {(q.status === "draft" || q.status === "sent") && (
-          <Button variant={q.status === "draft" ? "primary" : "outline"} icon={q.status === "draft" ? Send : Mail} onClick={() => setOpen("send")}>
-            {q.status === "draft" ? "Email to client" : "Email again"}
-          </Button>
-        )}
+        {(q.status === "draft" || q.status === "sent") && <SendButtons path={path} number={q.number} clientEmail={q.clientEmail} clientPhone={q.clientPhone} again={q.status === "sent"} />}
         {(q.status === "sent" || q.status === "expired") && (
           <Button variant="danger" icon={X} onClick={() => setOpen("reject")}>
             Rejected
@@ -74,8 +79,8 @@ function QuotationView({ q }: { q: QuotationDetail }) {
           </Button>
         )}
         {(q.status === "accepted" || q.status === "rejected") && !q.invoiceId && (
-          <Button variant="outline" icon={RotateCcw} busy={move.busy} onClick={() => move.run("draft")}>
-            Reopen
+          <Button variant="outline" icon={RotateCcw} busy={move.busy} onClick={() => move.run("sent")}>
+            Undo answer
           </Button>
         )}
         {q.status === "accepted" && !q.invoiceId && canInvoice && (
@@ -85,7 +90,11 @@ function QuotationView({ q }: { q: QuotationDetail }) {
         )}
       </PageHeader>
 
-      {q.status === "expired" && <p className="mb-5 rounded-2xl bg-amber-100 px-5 py-3.5 font-medium text-amber-900">This quotation expired on {day(q.validUntil)}. Edit it to choose a new date, then send it again.</p>}
+      {q.status === "expired" && <p className="mb-5 rounded-2xl bg-amber-100 px-5 py-3.5 font-medium text-amber-900">This quotation expired on {day(q.validUntil)}. Create a revised quotation to offer it again.</p>}
+      {q.status === "superseded" && <p className="mb-5 rounded-2xl bg-ink/8 px-5 py-3.5 font-medium">A newer version replaced this quotation, so it can no longer be accepted.</p>}
+      {q.status === "draft" && q.needsEarthingCheck && !q.earthingCheck && (
+        <p className="mb-5 rounded-2xl bg-amber-100 px-5 py-3.5 font-medium text-amber-900">This package has no earthing. Before sending, edit the quotation and choose &quot;Existing earthing checked&quot; or &quot;To be checked at site visit&quot;.</p>
+      )}
       {q.status === "accepted" && !q.invoiceId && !canInvoice && <p className="mb-5 rounded-2xl bg-pale px-5 py-3.5 font-medium">Accepted. Someone in Accounts can now create the invoice.</p>}
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -98,7 +107,10 @@ function QuotationView({ q }: { q: QuotationDetail }) {
                 ["Name", q.clientName],
                 ["Phone", q.clientPhone],
                 ["Email", q.clientEmail],
-                ["Address", q.clientAddress],
+                ["Address", [q.clientAddress, q.clientCity].filter(Boolean).join(", ")],
+                ["Car", q.vehicle],
+                ...(q.packageKey ? ([["Charger type", chargerLabel(q.chargerKw)]] as [string, string][]) : []),
+                ...(q.needsEarthingCheck ? ([["Earthing", q.earthingCheck ? EARTHING_CHECKS[q.earthingCheck] : "Not chosen yet"]] as [string, string][]) : []),
               ]}
             />
             <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-leaf">
@@ -119,15 +131,20 @@ function QuotationView({ q }: { q: QuotationDetail }) {
               ]}
             />
           </Card>
+          {q.revisions.length > 0 && (
+            <Card title="Other versions">
+              <LinkedRows rows={q.revisions} href={(r) => `/admin/quotations/${r.id}`} main={(r) => r.number} end={(r) => <Badge value={r.status} />} />
+            </Card>
+          )}
+          <SendsCard sends={q.sends} />
           <EmailsCard emails={q.emails} />
         </div>
       </div>
 
-      {open === "send" && <SendDialog path={path} number={q.number} email={q.clientEmail} onClose={() => setOpen(null)} />}
       {open === "reject" && (
         <ConfirmDialog
           title={`Mark ${q.number} as rejected?`}
-          text="Use this when the client says no. You can reopen it later."
+          text="Use this when the client says no. You can undo this later."
           action="Mark as rejected"
           danger
           busy={move.busy}

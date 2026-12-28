@@ -2,7 +2,8 @@
 
 import { FileText, Plus } from "lucide-react";
 import { day, money } from "@/lib/admin/format";
-import { options } from "@/lib/admin/labels";
+import { usePackages } from "@/lib/admin/hooks";
+import { QUOTATION_STATUSES } from "@/lib/admin/labels";
 import type { Quotation } from "@/lib/admin/types";
 import { DataList, FilterDate, Filters, FilterSelect, useFilters, usePage } from "../data-list";
 import { Badge, ButtonLink, PageHeader } from "../ui";
@@ -10,6 +11,7 @@ import { Badge, ButtonLink, PageHeader } from "../ui";
 export default function QuotationsPage() {
   const { all } = useFilters();
   const result = usePage<Quotation>("/quotations", all);
+  const packages = usePackages();
   const add = (
     <ButtonLink href="/admin/quotations/new" icon={Plus}>
       New quotation
@@ -19,7 +21,8 @@ export default function QuotationsPage() {
     <>
       <PageHeader title="Quotations">{add}</PageHeader>
       <Filters placeholder="Number, name, phone or email">
-        <FilterSelect name="status" label="Any status" options={options(["draft", "sent", "accepted", "rejected", "expired"])} />
+        <FilterSelect name="status" label="Any status" options={QUOTATION_STATUSES} />
+        <FilterSelect name="package" label="Any package" options={[...(packages.data?.packages ?? []).map((p) => ({ value: p.key, label: p.name })), { value: "custom", label: "Custom" }]} />
         <FilterDate name="from" label="From" />
         <FilterDate name="to" label="To" />
       </Filters>
@@ -29,6 +32,7 @@ export default function QuotationsPage() {
         columns={[
           { label: "Number", cell: (q) => <span className="whitespace-nowrap">{q.number}</span> },
           { label: "Client", cell: (q) => q.clientName },
+          { label: "Package", cell: (q) => q.packageName || "Custom" },
           { label: "Status", cell: (q) => <Badge value={q.status} /> },
           { label: "Date", cell: (q) => <span className="whitespace-nowrap">{day(q.issueDate)}</span> },
           { label: "Valid until", cell: (q) => <span className="whitespace-nowrap">{day(q.validUntil)}</span> },

@@ -2,7 +2,7 @@
 
 Two things in one Next.js project:
 
-- the **public website**: home, how it works, safety, service area, FAQ, booking, and campaign pages at `/c/...`
+- the **public website**: home, services, about, how it works, safety, service area, FAQ, booking, and campaign pages at `/c/...`
 - the **staff CRM** at `/admin`, for signed-in staff only
 
 All data comes from the separate `zachargex-backend` project. This one holds no database and no keys to it.
@@ -38,7 +38,11 @@ The browser never talks to the backend directly. The website passes `/backend/*`
 3. Push to `main`. Vercel builds and publishes it.
 4. Set `FRONTEND_URL` in the backend to this website's address.
 5. Open `/backend/health` on the live website. It should say `"throughWebsite":true`. If not, `WEBSITE_PROXY_SECRET` differs between the two projects.
-6. Replace the placeholder email address in `lib/site.ts`.
+6. Add a business email address in `lib/site.ts`. While it is empty, the website shows no email.
+
+The website reads its cars, charger types and packages from the backend when it is built, and again every hour. **Always publish the backend first**, or the build stops.
+
+Private PDF links sent on WhatsApp open at `/d/...`, which is also passed on to the backend.
 
 ## Where things are
 
@@ -51,7 +55,7 @@ The browser never talks to the backend directly. The website passes `/backend/*`
 
 Two rules to keep:
 
-- **No prices on the public website.** `/pricing` redirects to `/book`.
+- **No prices on the public website, or in this repository.** It is public. Package prices live only in the backend's database.
 - **Keep the CRM separate.** Public pages never import from `components/admin` or `lib/admin`, and never link to `/admin`. CRM pages are marked `noindex`.
 
 ## Checks

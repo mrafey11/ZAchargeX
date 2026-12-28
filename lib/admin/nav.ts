@@ -1,4 +1,4 @@
-import { Banknote, CalendarCheck, ChartColumn, Contact, FileText, History, Inbox, LayoutDashboard, Mail, Megaphone, ReceiptText, Settings, UserCog, Wallet, type LucideIcon } from "lucide-react";
+import { Banknote, CalendarCheck, ChartColumn, Contact, FileText, History, Inbox, LayoutDashboard, Mail, Megaphone, Package, ReceiptText, Settings, UserCog, Wallet, type LucideIcon } from "lucide-react";
 import type { Role } from "./types";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; roles: Role[] };
@@ -39,6 +39,7 @@ export const NAV: { title: string; items: NavItem[] }[] = [
   {
     title: "Admin",
     items: [
+      { href: "/admin/packages", label: "Packages", icon: Package, roles: ["admin"] },
       { href: "/admin/staff", label: "Staff", icon: UserCog, roles: ["admin"] },
       { href: "/admin/settings", label: "Settings", icon: Settings, roles: ["admin"] },
     ],

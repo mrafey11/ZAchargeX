@@ -11,7 +11,11 @@ const BACKEND_URL = (process.env.BACKEND_URL ?? "http://localhost:4000").replace
 const nextConfig: NextConfig = {
   // The browser only ever talks to this site; /backend/* is passed on to the API.
   // That keeps login cookies first-party on any hosting.
-  rewrites: async () => [{ source: "/backend/:path*", destination: `${BACKEND_URL}/:path*` }],
+  rewrites: async () => [
+    { source: "/backend/:path*", destination: `${BACKEND_URL}/:path*` },
+    // The private PDF links sent to customers on WhatsApp.
+    { source: "/d/:token", destination: `${BACKEND_URL}/public/documents/:token` },
+  ],
   // The price page is gone for good; old links and search results land on the quote form.
   redirects: async () => [{ source: "/pricing/:path*", destination: "/book", permanent: true }],
   headers: async () => [

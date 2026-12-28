@@ -1,39 +1,72 @@
 "use client";
 
-import { useState } from "react";
-import { FileDown, RefreshCw } from "lucide-react";
-import { api, download } from "@/lib/admin/api";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Check, Eye, FileDown, Mail, MessageCircle, RefreshCw } from "lucide-react";
+import { api, getFile, saveFile } from "@/lib/admin/api";
 import { dateTime, money } from "@/lib/admin/format";
 import { useAction } from "@/lib/admin/hooks";
-import type { EmailLog, InvoiceDetail, QuotationDetail, SentEmail } from "@/lib/admin/types";
+import { channelLabel, chargerLabel } from "@/lib/admin/labels";
+import type { EmailLog, InvoiceDetail, QuotationDetail, Send, SentEmail } from "@/lib/admin/types";
 import { TotalRows } from "./DocumentEditor";
 import { Dialog, useToast } from "./feedback";
 import { FormError, Input, Textarea } from "./form";
-import { Button, Card, EmailBadge } from "./ui";
+import { Button, Card, EmailBadge, Loaded } from "./ui";
 
 export function DocumentItems({ doc, children }: { doc: QuotationDetail | InvoiceDetail; children?: React.ReactNode }) {
+  const groups = doc.groups?.filter((g) => g.selected);
   return (
-    <Card title="Items">
-      <ul className="divide-y divide-ink/8">
-        {doc.items.map((i) => (
-          <li key={i.id} className="flex items-start justify-between gap-5 py-3.5 first:pt-0">
-            <div className="min-w-0">
-              <p className="break-words font-medium">{i.description}</p>
-              <p className="mt-0.5 text-sm text-muted">
-                {i.quantity} × {money(i.unitPrice)}
-                {i.discountPercent !== "0" && `, ${i.discountPercent}% discount`}
-                {i.taxPercent !== "0" && `, ${i.taxPercent}% tax`}
-              </p>
-            </div>
-            <p className="shrink-0 font-semibold tabular-nums">{money(i.lineTotal)}</p>
-          </li>
-        ))}
-      </ul>
+    <Card title={doc.packageName ? `${doc.packageName}, ${chargerLabel(doc.chargerKw)}` : "Custom"}>
+      {doc.jobDescription && <p className="-mt-2 mb-5 whitespace-pre-line text-muted">{doc.jobDescription}</p>}
+      {groups ? (
+        <ul className="space-y-6">
+          {groups.map((g, i) => (
+            <li key={i}>
+              <div className="flex items-start justify-between gap-5 rounded-xl bg-mint px-4 py-2.5 font-semibold">
+                <p className="min-w-0 break-words">
+                  {g.title}
+                  {g.isAddon && <span className="font-normal text-muted"> (add-on)</span>}
+                </p>
+                <p className="shrink-0 tabular-nums">{money(g.price)}</p>
+              </div>
+              {g.sections.map((s, si) => (
+                <div key={si} className="px-4 pt-3">
+                  {s.title !== g.title && <p className="text-sm font-semibold text-muted">{s.title}</p>}
+                  <ul className="mt-1 divide-y divide-ink/8">
+                    {s.items.map((item, ii) => (
+                      <li key={ii} className="flex flex-wrap justify-between gap-x-5 py-1.5 text-[15px]">
+                        <span className="min-w-0 break-words">{item.description}</span>
+                        <span className="text-muted">{[item.brand, [item.quantity, item.unit].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="divide-y divide-ink/8">
+          {doc.items.map((i) => (
+            <li key={i.id} className="flex items-start justify-between gap-5 py-3.5 first:pt-0">
+              <div className="min-w-0">
+                <p className="break-words font-medium">{i.description}</p>
+                <p className="mt-0.5 text-sm text-muted">
+                  {i.quantity} × {money(i.unitPrice)}
+                  {i.discountPercent !== "0" && `, ${i.discountPercent}% discount`}
+                  {i.taxPercent !== "0" && `, ${i.taxPercent}% tax`}
+                </p>
+              </div>
+              <p className="shrink-0 font-semibold tabular-nums">{money(i.lineTotal)}</p>
+            </li>
+          ))}
+        </ul>
+      )}
       <TotalRows totals={doc} className="ml-auto mt-4 max-w-sm border-t border-ink/10 pt-4">
         {children}
       </TotalRows>
       {(doc.notes || doc.terms) && (
-        <div className="mt-8 grid gap-6 border-t border-ink/8 pt-6 sm:grid-cols-2">
+        <div className="mt-8 space-y-6 border-t border-ink/8 pt-6">
           {doc.notes && <TextBlock title="Notes" text={doc.notes} />}
           {doc.terms && <TextBlock title="Terms" text={doc.terms} />}
         </div>
@@ -49,27 +82,143 @@ const TextBlock = ({ title, text }: { title: string; text: string }) => (
   </div>
 );
 
-export function PdfButton({ path }: { path: string }) {
-  const toast = useToast();
-  const [busy, setBusy] = useState(false);
+/** Shows the PDF in a window, with a button to save it. */
+export function PdfButton({ path, number }: { path: string; number: string }) {
+  const [open, setOpen] = useState(false);
   return (
-    <Button
-      variant="outline"
-      icon={FileDown}
-      busy={busy}
-      onClick={async () => {
-        setBusy(true);
-        await download(`${path}/pdf`).catch((e: Error) => toast(e.message, "bad"));
-        setBusy(false);
-      }}
-    >
-      PDF
+    <>
+      <Button variant="outline" icon={Eye} onClick={() => setOpen(true)}>
+        Preview PDF
+      </Button>
+      {open && <PdfDialog path={`${path}/pdf`} number={number} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function PdfDialog({ path, number, onClose }: { path: string; number: string; onClose: () => void }) {
+  const [url, setUrl] = useState<string>();
+  // Never kept: the document may have changed since the last look.
+  const file = useQuery({ queryKey: ["pdf", path], queryFn: ({ signal }) => getFile(path, signal), gcTime: 0, staleTime: 0, refetchOnWindowFocus: false });
+  const blob = file.data?.blob;
+  useEffect(() => {
+    if (!blob) return;
+    const next = URL.createObjectURL(blob);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address must be released again when the window closes
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [blob]);
+  return (
+    <Dialog title={number} onClose={onClose} wide>
+      <Loaded result={file}>
+        {({ name, blob }) => (
+          <>
+            {url && <iframe src={url} title={`PDF of ${number}`} className="h-[70dvh] w-full rounded-xl border border-ink/10 bg-ink/5" />}
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              {/* Phones often can't show a PDF inside a page. */}
+              <a href={url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-ink/15 px-5 text-sm font-semibold hover:border-ink/40">
+                Open in a new tab
+              </a>
+              <Button icon={FileDown} onClick={() => saveFile(name, blob)}>
+                Download
+              </Button>
+            </div>
+          </>
+        )}
+      </Loaded>
+    </Dialog>
+  );
+}
+
+type Sendable = { path: string; number: string; clientEmail: string | null; clientPhone: string | null };
+
+/** "Send by Email" leads when there is an email address, otherwise WhatsApp does. Both are always there. */
+export function SendButtons({ path, number, clientEmail, clientPhone, again }: Sendable & { again: boolean }) {
+  const [open, setOpen] = useState<"email" | "whatsapp" | null>(null);
+  const close = () => setOpen(null);
+  const byEmail = (
+    <Button key="email" variant={clientEmail && !again ? "primary" : "outline"} icon={Mail} onClick={() => setOpen("email")}>
+      {again ? "Email again" : "Send by Email"}
     </Button>
+  );
+  const byWhatsApp = (
+    <Button key="whatsapp" variant={clientEmail || again ? "outline" : "primary"} icon={MessageCircle} onClick={() => setOpen("whatsapp")}>
+      {again ? "WhatsApp again" : "Send on WhatsApp"}
+    </Button>
+  );
+  return (
+    <>
+      {clientEmail ? [byWhatsApp, byEmail] : [byEmail, byWhatsApp]}
+      {open === "email" && <EmailDialog path={path} number={number} email={clientEmail} onClose={close} />}
+      {open === "whatsapp" && <WhatsAppDialog path={path} number={number} phone={clientPhone} onClose={close} />}
+    </>
+  );
+}
+
+type Prepared = { token: string; message: string; whatsappUrl: string };
+
+/** Opens WhatsApp with the message and a private PDF link. Marked as sent only once staff say it was. */
+function WhatsAppDialog({ path, number, phone, onClose }: { path: string; number: string; phone: string | null; onClose: () => void }) {
+  const [ready, setReady] = useState<Prepared>();
+  const [opened, setOpened] = useState(false);
+  const prepare = useAction(() => api.post<Prepared>(`${path}/whatsapp`), { onDone: setReady });
+  const confirm = useAction(() => api.post(`${path}/sent`, { channel: "whatsapp" }), { success: `${number} marked as sent on WhatsApp`, onDone: onClose });
+  const withdraw = useAction((token: string) => api.post(`${path}/whatsapp/revoke`, { token }), { onDone: onClose, toastErrors: true });
+  // Once WhatsApp was opened the message may have gone out, so just closing the window keeps the link working.
+  const close = () => {
+    if (ready && !opened) withdraw.run(ready.token);
+    else onClose();
+  };
+  return (
+    <Dialog title={`Send ${number} on WhatsApp`} onClose={close}>
+      {!ready ? (
+        <div className="space-y-5">
+          <p className="text-muted">
+            {phone ? `Opens a WhatsApp chat with ${phone}.` : "This customer has no phone number, so you choose the chat in WhatsApp yourself."} The message includes a private link to the PDF that works for 30 days.
+          </p>
+          <FormError>{prepare.formError}</FormError>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button busy={prepare.busy} onClick={() => prepare.run(undefined)}>
+              Prepare message
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          <p className="max-h-60 overflow-y-auto whitespace-pre-line break-words rounded-2xl bg-mint p-4 text-[15px]">{ready.message}</p>
+          <a
+            href={ready.whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => setOpened(true)}
+            className={`flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${opened ? "border border-ink/15 hover:border-ink/40" : "bg-lime hover:bg-ink hover:text-white"}`}
+          >
+            <MessageCircle className="h-4 w-4" /> {opened ? "Open WhatsApp again" : "Open WhatsApp"}
+          </a>
+          {opened && (
+            <div className="border-t border-ink/10 pt-5">
+              <p className="font-semibold">Did you send it?</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button icon={Check} busy={confirm.busy} onClick={() => confirm.run(undefined)}>
+                  Yes, I sent it
+                </Button>
+                <Button variant="outline" busy={withdraw.busy} onClick={() => withdraw.run(ready.token)}>
+                  No, not sent
+                </Button>
+              </div>
+            </div>
+          )}
+          <FormError>{confirm.formError}</FormError>
+        </div>
+      )}
+    </Dialog>
   );
 }
 
 /** Emails the PDF. The document is marked as sent even if the mail server fails, and the email can be sent again. */
-export function SendDialog({ path, number, email, onClose }: { path: string; number: string; email: string | null; onClose: () => void }) {
+function EmailDialog({ path, number, email, onClose }: { path: string; number: string; email: string | null; onClose: () => void }) {
   const toast = useToast();
   const send = useAction((body: Record<string, unknown>) => api.post<{ emailSent: boolean }>(`${path}/send`, body), {
     onDone: ({ emailSent }) => {
@@ -102,10 +251,33 @@ export function SendDialog({ path, number, email, onClose }: { path: string; num
   );
 }
 
+/** Every time it was sent: how, when and by whom. */
+export function SendsCard({ sends }: { sends: Send[] }) {
+  if (!sends.length) return null;
+  return (
+    <Card title="Sent">
+      <ul className="space-y-3.5">
+        {sends.map((s) => (
+          <li key={s.id}>
+            <p className="break-words font-medium">
+              {channelLabel(s.channel)}
+              {s.recipient && <span className="font-normal text-muted"> to {s.recipient}</span>}
+            </p>
+            <p className="text-sm text-muted">
+              {dateTime(s.at)}
+              {s.by && `, by ${s.by}`}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 export function EmailsCard({ emails }: { emails: SentEmail[] }) {
   if (!emails.length) return null;
   return (
-    <Card title="Emails">
+    <Card title="Email delivery">
       <ul className="space-y-4">
         {emails.map((e) => (
           <SentEmailRow key={e.id} email={e} />

@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { Ban, Banknote, Check, Mail, Pencil, Send } from "lucide-react";
+import { Ban, Banknote, Check, Pencil } from "lucide-react";
 import { api } from "@/lib/admin/api";
 import { dateTime, day, money } from "@/lib/admin/format";
 import { useAction, useRecord } from "@/lib/admin/hooks";
+import { chargerLabel } from "@/lib/admin/labels";
 import type { InvoiceDetail } from "@/lib/admin/types";
-import { DocumentItems, EmailsCard, PdfButton, SendDialog } from "../DocumentView";
+import { DocumentItems, EmailsCard, PdfButton, SendButtons, SendsCard } from "../DocumentView";
 import { PaymentDialog, PaymentsCard } from "../payments";
 import ReasonDialog from "../ReasonDialog";
 import { BackLink, Badge, Button, ButtonLink, Card, Details, Loaded, PageHeader } from "../ui";
@@ -25,7 +26,7 @@ export default function InvoicePage() {
 }
 
 function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
-  const [open, setOpen] = useState<"send" | "cancel" | "pay" | null>(null);
+  const [open, setOpen] = useState<"cancel" | "pay" | null>(null);
   const path = `/invoices/${i.id}`;
   const issue = useAction(() => api.post(`${path}/issue`), { success: `${i.number} issued`, toastErrors: true });
   const draft = i.status === "draft";
@@ -41,7 +42,7 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
           </span>
         }
       >
-        <PdfButton path={path} />
+        <PdfButton path={path} number={i.number} />
         {draft && (
           <>
             <ButtonLink variant="outline" icon={Pencil} href={`/admin/invoices/${i.id}/edit`}>
@@ -52,11 +53,7 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
             </Button>
           </>
         )}
-        {!cancelled && (
-          <Button variant={draft ? "primary" : "outline"} icon={draft ? Send : Mail} onClick={() => setOpen("send")}>
-            {draft ? "Email to customer" : "Email again"}
-          </Button>
-        )}
+        {!cancelled && <SendButtons path={path} number={i.number} clientEmail={i.clientEmail} clientPhone={i.clientPhone} again={!draft} />}
         {payable && (
           <Button icon={Banknote} onClick={() => setOpen("pay")}>
             Record payment
@@ -96,7 +93,9 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
                 ["Name", i.clientName],
                 ["Phone", i.clientPhone],
                 ["Email", i.clientEmail],
-                ["Address", i.clientAddress],
+                ["Address", [i.clientAddress, i.clientCity].filter(Boolean).join(", ")],
+                ["Car", i.vehicle],
+                ...(i.packageKey ? ([["Charger type", chargerLabel(i.chargerKw)]] as [string, string][]) : []),
               ]}
             />
             <Link href={`/admin/customers/${i.customerId}`} className="mt-5 inline-block text-sm font-semibold text-leaf underline">
@@ -114,6 +113,7 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
               ]}
             />
           </Card>
+          <SendsCard sends={i.sends} />
           <EmailsCard emails={i.emails} />
           {!cancelled && i.amountPaid === "0.00" && (
             <Button variant="danger" icon={Ban} onClick={() => setOpen("cancel")}>
@@ -123,12 +123,11 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
         </div>
       </div>
 
-      {open === "send" && <SendDialog path={path} number={i.number} email={i.clientEmail} onClose={() => setOpen(null)} />}
       {open === "pay" && <PaymentDialog invoice={i} onClose={() => setOpen(null)} />}
       {open === "cancel" && (
         <ReasonDialog
           title={`Cancel ${i.number}?`}
-          text="The invoice stays on file marked as cancelled. This can't be undone."
+          text="The invoice stays on file marked as cancelled. This can't be undone. To change an issued invoice, cancel it and make a new one."
           action="Cancel invoice"
           path={`${path}/cancel`}
           success={`${i.number} cancelled`}

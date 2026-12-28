@@ -41,16 +41,21 @@ function SettingsForm({ settings }: { settings: Settings }) {
           </div>
         </Card>
         <Card title="Payment details">
-          <Textarea label="Bank details" name="bankDetails" rows={5} defaultValue={settings.bankDetails} optional errors={errors} hint="Shown on invoices, for example the bank, account title and IBAN." />
-          <Input label="Default tax %" name="defaultTaxPercent" inputMode="decimal" defaultValue={settings.defaultTaxPercent} required errors={errors} className="mt-5 max-w-48" hint="Pre-filled on new lines." />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Input label="Account title" name="bankTitle" maxLength={120} defaultValue={settings.bankTitle} optional errors={errors} />
+            <Input label="Bank" name="bankName" maxLength={120} defaultValue={settings.bankName} optional errors={errors} />
+            <Input label="Account number or IBAN" name="bankAccount" maxLength={60} defaultValue={settings.bankAccount} optional errors={errors} className="sm:col-span-2" />
+            <Textarea label="Other payment details" name="bankDetails" defaultValue={settings.bankDetails} optional errors={errors} className="sm:col-span-2" hint="Empty fields are left off the PDF." />
+          </div>
+          <Input label="Default tax %" name="defaultTaxPercent" inputMode="decimal" defaultValue={settings.defaultTaxPercent} required errors={errors} className="mt-5 max-w-48" hint="Only for Custom documents. Packages start without tax." />
         </Card>
         <Card title="Quotations">
           <Input label="Valid for (days)" name="quotationValidDays" type="number" min={1} max={365} defaultValue={settings.quotationValidDays} required errors={errors} className="max-w-48" />
-          <Textarea label="Default terms" name="quotationTerms" rows={6} defaultValue={settings.quotationTerms} optional errors={errors} className="mt-5" />
+          <Textarea label="Default terms" name="quotationTerms" rows={10} hint="One term per line. A package can have its own terms instead." defaultValue={settings.quotationTerms} optional errors={errors} className="mt-5" />
         </Card>
         <Card title="Invoices">
           <Input label="Due after (days)" name="invoiceDueDays" type="number" min={0} max={365} defaultValue={settings.invoiceDueDays} required errors={errors} className="max-w-48" />
-          <Textarea label="Default terms" name="invoiceTerms" rows={6} defaultValue={settings.invoiceTerms} optional errors={errors} className="mt-5" />
+          <Textarea label="Default terms" name="invoiceTerms" rows={10} hint="For invoices made without a quotation. The others copy the quotation's terms." defaultValue={settings.invoiceTerms} optional errors={errors} className="mt-5" />
         </Card>
       </div>
       <div className="mt-5">

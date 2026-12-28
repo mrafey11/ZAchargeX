@@ -95,6 +95,7 @@ export function ConfirmDialog({
   onConfirm,
   onClose,
   children,
+  back = "Go back",
 }: {
   title: string;
   text: string;
@@ -104,6 +105,7 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onClose: () => void;
   children?: React.ReactNode;
+  back?: string;
 }) {
   return (
     <Dialog title={title} onClose={onClose}>
@@ -118,7 +120,7 @@ export function ConfirmDialog({
         {children}
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="outline" onClick={onClose}>
-            Go back
+            {back}
           </Button>
           <Button type="submit" variant={danger ? "danger" : "primary"} busy={busy}>
             {action}

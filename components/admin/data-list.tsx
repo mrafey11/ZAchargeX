@@ -100,7 +100,7 @@ export function FilterSelect({ name, label, options }: { name: string; label: st
       aria-label={label}
       value={value}
       onChange={(e) => set({ [name]: e.target.value })}
-      className={`h-11 max-w-full rounded-full border bg-white px-4 text-sm font-medium outline-none transition focus:border-lime focus:ring-4 focus:ring-lime/20 ${value ? "border-lime" : "border-ink/10"}`}
+      className={`h-11 max-w-full text-ellipsis rounded-full border bg-white px-4 md:max-w-52 text-sm font-medium outline-none transition focus:border-lime focus:ring-4 focus:ring-lime/20 ${value ? "border-lime" : "border-ink/10"}`}
     >
       <option value="">{label}</option>
       {options.map((o) => (

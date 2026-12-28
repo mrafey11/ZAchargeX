@@ -50,7 +50,10 @@ export async function request(path: string, init: RequestInit & { auth?: boolean
   throw new ApiError(res.status, body?.message ?? (res.status >= 500 ? OFFLINE : "Something went wrong."), body?.errors);
 }
 
-const json = async <T>(res: Promise<Response>) => (await (await res).json()) as T;
+const json = async <T>(res: Promise<Response>) => {
+  const r = await res;
+  return (r.status === 204 ? undefined : await r.json()) as T;
+};
 
 const withBody = (method: string, body: unknown): RequestInit =>
   body instanceof FormData
@@ -63,11 +66,20 @@ export const api = {
   patch: <T>(path: string, body: unknown) => json<T>(request(path, withBody("PATCH", body))),
 };
 
-/** Downloads a file (PDF, CSV) with the name the API gives it. */
-export async function download(path: string) {
-  const res = await request(path);
+/** Fetches a file (PDF, CSV) with the name the API gives it. */
+export async function getFile(path: string, signal?: AbortSignal) {
+  const res = await request(path, { signal });
   const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "download";
-  const url = URL.createObjectURL(await res.blob());
+  return { name, blob: await res.blob() };
+}
+
+export const download = async (path: string) => {
+  const { name, blob } = await getFile(path);
+  saveFile(name, blob);
+};
+
+export function saveFile(name: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
