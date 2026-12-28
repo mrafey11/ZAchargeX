@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: title, template: "%s | ZA ChargeX" },
   description,
-  keywords: ["EV charger installation", "home EV charger", "Islamabad", "Rawalpindi", "Omoda E5", "Jaecoo J7", "wall charger Pakistan"],
+  keywords: ["EV charger installation", "home EV charger", "Islamabad", "Rawalpindi", "Omoda", "Jaecoo", "BYD", "Chery", "AION", "wall charger Pakistan"],
   openGraph: {
     type: "website",
     locale: "en_PK",

@@ -19,7 +19,7 @@ export const STEPS = [
   {
     title: "Installation",
     text: "Your charger is mounted, wired and connected with protection, with earthing checked or installed.",
-    details: ["We aim to schedule within 7 days of booking", "Mounted, wired and connected with protection", "Earthing verified or installed"],
+    details: ["We aim to schedule within 7 days after payment", "Mounted, wired and connected with protection", "Earthing verified or installed"],
   },
   {
     title: "Test & handover",
@@ -40,7 +40,6 @@ export const CHECKLIST = [
 ] as const;
 
 export const INCLUDED = [
-  "Site visit and electrical load assessment",
   "Installation labour and connection of your home charger",
   "Safety testing and commissioning",
   "Handover and briefing on safe charging",
@@ -48,6 +47,7 @@ export const INCLUDED = [
 ];
 
 export const QUOTED = [
+  "Site visit and electrical load assessment",
   "Materials and cabling",
   "New earthing, where your home needs it",
   "Major electrical upgrades at the property",
@@ -70,12 +70,17 @@ export const FAQS: { q: string; a: string; cat: FaqCategory }[] = [
   {
     cat: "Quotes",
     q: "What does every installation include?",
-    a: "The site visit and load assessment, installation labour and connection of your home charger, safety testing and commissioning, a handover briefing on safe charging, and all booking and scheduling by ZA ChargeX.",
+    a: "Installation labour and connection of your home charger, safety testing and commissioning, a handover briefing on safe charging, and all booking and scheduling by ZA ChargeX.",
   },
   {
     cat: "Quotes",
     q: "What else could be on my quote?",
-    a: "Materials and cabling, new earthing where your home needs it, and any major electrical upgrades. We assess these at the site survey and list each one on your quote.",
+    a: "The site visit, materials and cabling, new earthing where your home needs it, and any major electrical upgrades. Each one is listed on your quote. The charger unit itself is not included.",
+  },
+  {
+    cat: "Quotes",
+    q: "Which installation packages do you offer?",
+    a: "Three: Labour Only, for customers who already have the required material; Labour + Material, for homes that already have proper earthing; and the Full Package, which adds earthing. See the Services page to compare them. If you're not sure, choose \"Not sure, please advise me\" when you book.",
   },
   {
     cat: "Quotes",
@@ -90,7 +95,7 @@ export const FAQS: { q: string; a: string; cat: FaqCategory }[] = [
   {
     cat: "Booking",
     q: "How soon will my charger be installed?",
-    a: "We aim to schedule your installation within 7 days of booking.",
+    a: "We aim to schedule your installation within 7 days after payment.",
   },
   {
     cat: "Booking",
@@ -105,7 +110,7 @@ export const FAQS: { q: string; a: string; cat: FaqCategory }[] = [
   {
     cat: "Coverage",
     q: "Which vehicles do you install for?",
-    a: "We're starting with Omoda Jaecoo EV buyers (Omoda E5 and Jaecoo J7 PHEV). Owners of other EVs and PHEVs can book too.",
+    a: "Electric and plug-in hybrid cars from Omoda, Jaecoo, BYD, Chery and AION. If your car isn't on the list, choose \"Other\" when you book and tell us the model.",
   },
   {
     cat: "Support",

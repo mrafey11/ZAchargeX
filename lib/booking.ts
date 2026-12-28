@@ -2,8 +2,14 @@ import { isEmail, isMobile } from "./public-form";
 
 // The API (zachargex-backend/src/bookings/bookings.dto.ts) has the final say on these rules.
 // They are repeated here so people see problems before sending.
+// Cars, charger types and packages are listed only in the backend: see lib/options.ts.
 
-export const VEHICLES = ["Omoda E5", "Jaecoo J7 PHEV", "Other EV / PHEV"] as const;
+export type PackageKey = "labour" | "material" | "full";
+export type PackageOption = { key: PackageKey; name: string; bestFor: string; includes: string[] };
+export type Options = { cars: { brand: string; vehicles: string[] }[]; chargers: number[]; packages: PackageOption[] };
+
+export const OTHER_VEHICLE = "Other";
+export const NOT_SURE = { key: "not_sure", name: "Not sure, please advise me" } as const;
 export const AREAS = ["Islamabad", "Rawalpindi"] as const;
 export const CHARGER_INTERESTS = ["I already have a charger", "I need a charger too", "Not sure yet"] as const;
 
@@ -12,6 +18,9 @@ export type BookingInput = {
   phone: string;
   email: string;
   vehicle: string;
+  vehicleOther: string;
+  chargerKw: string;
+  packageKey: string;
   deliveryDate: string; // YYYY-MM-DD
   area: string;
   address: string;
@@ -31,9 +40,12 @@ export function checkBooking(f: BookingInput): BookingErrors {
   if (!isMobile(f.phone)) errors.phone = "Enter a mobile number like 03XX XXXXXXX";
   if (f.email.trim() && !isEmail(f.email.trim())) errors.email = "Enter a valid email address";
   if (!f.vehicle) errors.vehicle = "Select your vehicle";
+  else if (f.vehicle === OTHER_VEHICLE && f.vehicleOther.trim().length < 2) errors.vehicleOther = "Tell us which car it is";
   // The browser's date field only ever gives a real date or nothing.
   if (!f.deliveryDate) errors.deliveryDate = "Pick your delivery date";
   else if (f.deliveryDate < todayISO()) errors.deliveryDate = "Delivery date can't be in the past";
+  if (!f.chargerKw) errors.chargerKw = "Select your charger type";
+  if (!f.packageKey) errors.packageKey = "Select a package";
   if (!f.area) errors.area = "Select your area";
   return errors;
 }

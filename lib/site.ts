@@ -7,13 +7,23 @@ export const SITE = {
   phone: "+92 306 5559449", // same number as WhatsApp; change if you have a separate call line
   phoneHref: "tel:+923065559449",
   whatsapp: "923065559449", // digits only, with country code
-  email: "hello@zachargex.pk", // TODO: real email
+  email: "", // Add your business email here and it appears in the footer.
+};
+
+/** The only partnership the website may mention. */
+export const PARTNER = {
+  statement: "Authorized Partner of Omoda & Jaecoo Islamabad",
+  // Official logos go here once the brands send them. Put the files in /public, then add for example:
+  // { src: "/partners/omoda.svg", alt: "Omoda", width: 120, height: 32 }
+  logos: [] as { src: string; alt: string; width: number; height: number }[],
 };
 
 export const NAV_LINKS = [
+  { href: "/services", label: "Services" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/safety", label: "Safety" },
   { href: "/service-area", label: "Service area" },
+  { href: "/about", label: "About" },
   { href: "/faq", label: "FAQ" },
 ];
 

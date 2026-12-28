@@ -16,6 +16,7 @@ export function Field({
   icon,
   optional,
   tall,
+  hint,
   className = "",
   children,
 }: {
@@ -26,6 +27,8 @@ export function Field({
   optional?: boolean;
   /** Keeps the icon on the first line of a multi-line field. */
   tall?: boolean;
+  /** Shown under the field when there is no error. */
+  hint?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -39,6 +42,11 @@ export function Field({
         <span className={`pointer-events-none absolute left-4 z-10 text-muted ${tall ? "top-[1.15rem]" : "top-1/2 -translate-y-1/2"}`}>{icon}</span>
         {children}
       </div>
+      {hint && !error && (
+        <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
+          {hint}
+        </p>
+      )}
       <FieldError id={`${id}-err`} error={error} />
     </div>
   );

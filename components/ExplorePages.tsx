@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowUpRight, CircleHelp, MapPin, ReceiptText, ShieldCheck, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, CircleHelp, MapPin, Package, ReceiptText, ShieldCheck, type LucideIcon } from "lucide-react";
 import { EASE } from "@/lib/motion";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 const tiles: { href: string; label: string; big: string; text: string; icon: LucideIcon; tone: string; span: string }[] = [
   { href: "/book", label: "Free to ask", big: "Request a Quote", text: "Tell us about your EV and your home. We survey it and quote in writing.", icon: ReceiptText, tone: "bg-white", span: "md:col-span-3" },
-  { href: "/safety", label: "Safety", big: "8 steps", text: "The standard every installation follows, signed off by a lead electrician.", icon: ShieldCheck, tone: "bg-pale", span: "md:col-span-3" },
+  { href: "/services", label: "Services", big: "3 packages", text: "Labour only, with material, or complete with earthing.", icon: Package, tone: "bg-pale", span: "md:col-span-3" },
+  { href: "/safety", label: "Safety", big: "8 steps", text: "The standard every installation follows, signed off by a lead electrician.", icon: ShieldCheck, tone: "bg-pale", span: "md:col-span-2" },
   { href: "/service-area", label: "Service area", big: "Twin cities", text: "Homes across Islamabad and Rawalpindi.", icon: MapPin, tone: "bg-white", span: "md:col-span-2" },
-  { href: "/faq", label: "FAQ", big: "Answers", text: "Quotes, timing, coverage and support.", icon: CircleHelp, tone: "bg-lime", span: "md:col-span-4" },
+  { href: "/faq", label: "FAQ", big: "Answers", text: "Quotes, timing, coverage and support.", icon: CircleHelp, tone: "bg-lime", span: "md:col-span-2" },
 ];
 
 /** Links into the inner pages. Each tile fills with ink on hover. */

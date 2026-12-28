@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowRight, Calendar, Car, Check, ChevronDown, Info, LoaderCircle, Mail, MapPin, MessageSquare, Phone, PlugZap, RotateCcw, User } from "lucide-react";
+import { ArrowRight, Calendar, Car, Check, ChevronDown, Info, LoaderCircle, Mail, MapPin, MessageSquare, Package, Phone, PlugZap, RotateCcw, User } from "lucide-react";
 import { SITE, whatsappLink } from "@/lib/site";
 import { EASE, scrollToResult } from "@/lib/motion";
 import {
   AREAS,
   CHARGER_INTERESTS,
-  VEHICLES,
+  NOT_SURE,
+  OTHER_VEHICLE,
   checkBooking,
   todayISO,
   type BookingErrors,
   type BookingInput,
+  type Options,
 } from "@/lib/booking";
 import { sendPublicForm, useSubmission } from "@/lib/public-form";
 import { Field, FieldError, inputClass } from "@/components/ui/PublicField";
@@ -21,27 +24,29 @@ import TextReveal from "@/components/motion/TextReveal";
 import Magnetic from "@/components/motion/Magnetic";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 
-const empty: BookingInput = { name: "", phone: "", email: "", vehicle: "", deliveryDate: "", area: "", address: "", chargerInterest: "", message: "" };
+const empty: BookingInput = { name: "", phone: "", email: "", vehicle: "", vehicleOther: "", chargerKw: "", packageKey: "", deliveryDate: "", area: "", address: "", chargerInterest: "", message: "" };
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; id: string } | { kind: "failed"; message: string };
 
-const bookingMessage = (f: BookingInput) =>
+const bookingMessage = (f: BookingInput, packageName?: string) =>
   [
     "New charger booking",
     `Name: ${f.name}`,
     `Phone: ${f.phone}`,
     f.email && `Email: ${f.email}`,
-    `Vehicle: ${f.vehicle}`,
+    `Vehicle: ${f.vehicle === OTHER_VEHICLE ? f.vehicleOther : f.vehicle}`,
+    f.chargerKw && `Charger type: ${f.chargerKw} kW`,
+    packageName && `Package: ${packageName}`,
     `Delivery date: ${f.deliveryDate}`,
     `Area: ${f.area}`,
     f.address && `Address: ${f.address}`,
-    f.chargerInterest && `Charger: ${f.chargerInterest}`,
+    f.chargerInterest && `Has a charger: ${f.chargerInterest}`,
     f.message && `Message: ${f.message}`,
   ]
     .filter(Boolean)
     .join("\n");
 
-export default function BookingForm() {
+export default function BookingForm({ options }: { options: Options }) {
   const [form, setForm] = useState<BookingInput>(empty);
   const [errors, setErrors] = useState<BookingErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -54,6 +59,16 @@ export default function BookingForm() {
   useEffect(() => {
     if (dateRef.current) dateRef.current.min = todayISO();
   }, [status.kind]);
+
+  const packages = [...options.packages, NOT_SURE];
+  const chosen = options.packages.find((p) => p.key === form.packageKey);
+  // From a "Get a Quotation" button: /book?package=full
+  const preselect = useCallback(
+    (key: string) => {
+      if (options.packages.some((p) => p.key === key)) setForm((f) => ({ ...f, packageKey: key }));
+    },
+    [options.packages]
+  );
 
   const update = (k: keyof BookingInput, v: string) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -75,6 +90,7 @@ export default function BookingForm() {
     setStatus({ kind: "sending" });
     const result = await sendPublicForm<{ reference: string }>("/bookings", {
       ...form,
+      chargerKw: Number(form.chargerKw),
       ...submission.read(),
       company: honeypot.current?.value ?? "",
     });
@@ -168,6 +184,10 @@ export default function BookingForm() {
                   className="grid gap-5 sm:grid-cols-2"
                   aria-busy={sending}
                 >
+                  <Suspense fallback={null}>
+                    <PackageFromLink onFound={preselect} />
+                  </Suspense>
+
                   {/* Honeypot for bots: hidden from people and screen readers */}
                   <div className="absolute -left-[9999px]" aria-hidden>
                     <label>
@@ -189,7 +209,7 @@ export default function BookingForm() {
                     />
                   </Field>
 
-                  <Field id="bk-phone" label="Phone number" error={errors.phone} icon={<Phone className="h-5 w-5" />}>
+                  <Field id="bk-phone" label="Phone / WhatsApp number" error={errors.phone} icon={<Phone className="h-5 w-5" />}>
                     <input
                       id="bk-phone"
                       type="tel"
@@ -204,7 +224,7 @@ export default function BookingForm() {
                     />
                   </Field>
 
-                  <Field id="bk-email" label="Email" optional error={errors.email} icon={<Mail className="h-5 w-5" />}>
+                  <Field id="bk-email" label="Email" optional error={errors.email} icon={<Mail className="h-5 w-5" />} hint="No email? We'll send your quotation on WhatsApp.">
                     <input
                       id="bk-email"
                       type="email"
@@ -215,7 +235,7 @@ export default function BookingForm() {
                       onChange={(e) => update("email", e.target.value)}
                       autoComplete="email"
                       aria-invalid={!!errors.email}
-                      aria-describedby={errors.email ? "bk-email-err" : undefined}
+                      aria-describedby={errors.email ? "bk-email-err" : "bk-email-hint"}
                     />
                   </Field>
 
@@ -229,9 +249,14 @@ export default function BookingForm() {
                       aria-describedby={errors.vehicle ? "bk-vehicle-err" : undefined}
                     >
                       <option value="">Select vehicle</option>
-                      {VEHICLES.map((v) => (
-                        <option key={v}>{v}</option>
+                      {options.cars.map((c) => (
+                        <optgroup key={c.brand} label={c.brand}>
+                          {c.vehicles.map((v) => (
+                            <option key={v}>{v}</option>
+                          ))}
+                        </optgroup>
                       ))}
+                      <option value={OTHER_VEHICLE}>Other</option>
                     </select>
                     <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                   </Field>
@@ -250,51 +275,58 @@ export default function BookingForm() {
                     />
                   </Field>
 
-                  <fieldset className="sm:col-span-2" aria-describedby={errors.area ? "bk-area-err" : undefined}>
-                    <legend className="mb-2 text-sm font-medium text-ink/70">Area</legend>
-                    <div
-                      role="radiogroup"
-                      aria-label="Area"
-                      aria-invalid={!!errors.area}
-                      className="relative grid grid-cols-2 gap-2 rounded-2xl bg-mint p-1.5"
-                      onKeyDown={(e) => {
-                        const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-                        if (!step) return;
-                        e.preventDefault();
-                        const radios = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("[role=radio]")];
-                        const current = radios.indexOf(document.activeElement as HTMLButtonElement);
-                        const next = (Math.max(current, 0) + step + AREAS.length) % AREAS.length;
-                        update("area", AREAS[next]);
-                        radios[next]?.focus();
-                      }}
+                  {form.vehicle === OTHER_VEHICLE && (
+                    <Field id="bk-vehicleOther" label="Which car?" error={errors.vehicleOther} icon={<Car className="h-5 w-5" />} className="sm:col-span-2">
+                      <input
+                        id="bk-vehicleOther"
+                        className={inputClass(!!errors.vehicleOther)}
+                        placeholder="Brand and model"
+                        maxLength={80}
+                        value={form.vehicleOther}
+                        onChange={(e) => update("vehicleOther", e.target.value)}
+                        aria-invalid={!!errors.vehicleOther}
+                        aria-describedby={errors.vehicleOther ? "bk-vehicleOther-err" : undefined}
+                      />
+                    </Field>
+                  )}
+
+                  <PillChoice
+                    id="bk-chargerKw"
+                    label="Charger type"
+                    values={options.chargers.map(String)}
+                    text={(kw) => `${kw} kW`}
+                    value={form.chargerKw}
+                    onChange={(v) => update("chargerKw", v)}
+                    error={errors.chargerKw}
+                  />
+
+                  <Field
+                    id="bk-packageKey"
+                    label="Package"
+                    error={errors.packageKey}
+                    icon={<Package className="h-5 w-5" />}
+                    hint={chosen ? `Best for: ${chosen.bestFor}. The charger unit is not included.` : undefined}
+                    className="sm:col-span-2"
+                  >
+                    <select
+                      id="bk-packageKey"
+                      className={`${inputClass(!!errors.packageKey)} appearance-none pr-10`}
+                      value={form.packageKey}
+                      onChange={(e) => update("packageKey", e.target.value)}
+                      aria-invalid={!!errors.packageKey}
+                      aria-describedby={errors.packageKey ? "bk-packageKey-err" : chosen ? "bk-packageKey-hint" : undefined}
                     >
-                      {AREAS.map((a, i) => {
-                        const active = form.area === a;
-                        return (
-                          <button
-                            type="button"
-                            role="radio"
-                            aria-checked={active}
-                            tabIndex={active || (!form.area && i === 0) ? 0 : -1}
-                            id={i === 0 ? "bk-area" : undefined}
-                            key={a}
-                            onClick={() => update("area", a)}
-                            className="relative rounded-xl px-4 py-3.5 font-medium"
-                          >
-                            {active && (
-                              <motion.span
-                                layoutId="area-pill"
-                                transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                                className="absolute inset-0 rounded-xl bg-lime shadow-sm"
-                              />
-                            )}
-                            <span className="relative">{a}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <FieldError id="bk-area-err" error={errors.area} />
-                  </fieldset>
+                      <option value="">Select package</option>
+                      {packages.map((p) => (
+                        <option key={p.key} value={p.key}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                  </Field>
+
+                  <PillChoice id="bk-area" label="Area" values={AREAS} value={form.area} onChange={(v) => update("area", v)} error={errors.area} />
 
                   <Field id="bk-address" label="Address" optional error={errors.address} icon={<MapPin className="h-5 w-5" />} className="sm:col-span-2">
                     <input
@@ -354,7 +386,7 @@ export default function BookingForm() {
                           <Info className="h-5 w-5 shrink-0" />
                           <span className="flex-1">{status.message}</span>
                           <a
-                            href={whatsappLink(bookingMessage(form))}
+                            href={whatsappLink(bookingMessage(form, packages.find((p) => p.key === form.packageKey)?.name))}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 font-semibold text-white"
@@ -397,6 +429,82 @@ export default function BookingForm() {
         </Reveal>
       </div>
     </section>
+  );
+}
+
+/** Reads ?package= in the browser, so the rest of the page can still be built ahead of time. */
+function PackageFromLink({ onFound }: { onFound: (key: string) => void }) {
+  const key = useSearchParams().get("package");
+  useEffect(() => {
+    if (key) onFound(key);
+  }, [key, onFound]);
+  return null;
+}
+
+/** A row of buttons where one can be chosen, with arrow-key support. */
+function PillChoice({
+  id,
+  label,
+  values,
+  text = (v) => v,
+  value,
+  onChange,
+  error,
+}: {
+  id: string;
+  label: string;
+  values: readonly string[];
+  text?: (value: string) => string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+}) {
+  return (
+    <fieldset className="sm:col-span-2" aria-describedby={error ? `${id}-err` : undefined}>
+      <legend className="mb-2 text-sm font-medium text-ink/70">{label}</legend>
+      <div
+        role="radiogroup"
+        aria-label={label}
+        aria-invalid={!!error}
+        className="relative grid auto-cols-fr grid-flow-col gap-2 rounded-2xl bg-mint p-1.5"
+        onKeyDown={(e) => {
+          const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+          if (!step) return;
+          e.preventDefault();
+          const radios = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("[role=radio]")];
+          const current = radios.indexOf(document.activeElement as HTMLButtonElement);
+          const next = (Math.max(current, 0) + step + values.length) % values.length;
+          onChange(values[next]);
+          radios[next]?.focus();
+        }}
+      >
+        {values.map((v, i) => {
+          const active = value === v;
+          return (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={active}
+              tabIndex={active || (!value && i === 0) ? 0 : -1}
+              id={i === 0 ? id : undefined}
+              key={v}
+              onClick={() => onChange(v)}
+              className="relative rounded-xl px-4 py-3.5 font-medium"
+            >
+              {active && (
+                <motion.span
+                  layoutId={`${id}-pill`}
+                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-lime shadow-sm"
+                />
+              )}
+              <span className="relative">{text(v)}</span>
+            </button>
+          );
+        })}
+      </div>
+      <FieldError id={`${id}-err`} error={error} />
+    </fieldset>
   );
 }
 

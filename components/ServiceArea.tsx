@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { BrickWall, Car, Gauge, MapPin, ParkingSquare } from "lucide-react";
 import { CITIES } from "@/lib/content";
-import { VEHICLES } from "@/lib/booking";
+import type { Options } from "@/lib/booking";
 import { EASE } from "@/lib/motion";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -15,7 +15,7 @@ const needs = [
 ];
 
 /** Service area page body: cities, what your home needs, and vehicles. */
-export default function ServiceArea() {
+export default function ServiceArea({ cars }: { cars: Options["cars"] }) {
   return (
     <>
       <section className="bg-white py-28 md:py-36">
@@ -66,20 +66,20 @@ export default function ServiceArea() {
       <section className="bg-white py-28 md:py-36">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 md:px-8 lg:grid-cols-2">
           <SectionHeading
-            title="Starting with Omoda Jaecoo owners."
-            text="We're launching with Omoda Jaecoo EV buyers. Owners of other EVs and plug-in hybrids can book too."
+            title="For electric and plug-in hybrid cars."
+            text="Is your car not on the list? Choose “Other” when you book and tell us the model."
           />
           <div className="space-y-3">
-            {VEHICLES.map((v, i) => (
-              <Reveal key={v} delay={i * 0.08}>
-                <div className="group flex items-center justify-between rounded-full border border-ink/10 py-3 pl-3 pr-7 transition-colors duration-500 hover:border-lime hover:bg-mint">
-                  <span className="flex items-center gap-4">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-lime transition-transform duration-500 group-hover:translate-x-2">
-                      <Car className="h-5 w-5" />
-                    </span>
-                    <span className="text-xl font-semibold">{v}</span>
+            {cars.map((c, i) => (
+              <Reveal key={c.brand} delay={i * 0.08}>
+                <div className="group flex items-center gap-4 rounded-[2rem] border border-ink/10 p-3 pr-7 transition-colors duration-500 hover:border-lime hover:bg-mint">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-lime">
+                    <Car className="h-5 w-5" />
                   </span>
-                  <span className="font-mono text-sm text-muted">0{i + 1}</span>
+                  <div>
+                    <h3 className="text-xl font-semibold">{c.brand}</h3>
+                    <p className="text-muted">{c.vehicles.map((v) => v.replace(`${c.brand} `, "")).join(", ")}</p>
+                  </div>
                 </div>
               </Reveal>
             ))}

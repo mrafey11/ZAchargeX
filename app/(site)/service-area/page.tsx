@@ -3,6 +3,7 @@ import { MessageCircle } from "lucide-react";
 import { pageMetadata, whatsappLink } from "@/lib/site";
 import PageHero from "@/components/ui/PageHero";
 import Button from "@/components/ui/Button";
+import { getOptions } from "@/lib/options";
 import ServiceArea from "@/components/ServiceArea";
 import AreaMap from "@/components/pages/area/AreaMap";
 import CtaBand from "@/components/CtaBand";
@@ -13,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
   description: "Home EV charger installation across Islamabad and Rawalpindi, for homes with a parking space where a wall charger can be installed.",
 });
 
-export default function ServiceAreaPage() {
+export default async function ServiceAreaPage() {
   return (
     <main>
       <PageHero
@@ -32,7 +33,7 @@ export default function ServiceAreaPage() {
         </Button>
       </PageHero>
 
-      <ServiceArea />
+      <ServiceArea cars={(await getOptions()).cars} />
 
       <CtaBand title="In the twin cities? You're covered." />
     </main>

@@ -16,7 +16,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 const checklist = CHECKLIST.map((c, i) => ({ ...c, icon: CHECKLIST_ICONS[i] }));
 
 const standards: { icon: LucideIcon; value: number; suffix: string; label: string }[] = [
-  { icon: Clock, value: 7, suffix: " days", label: "Installation scheduled within 7 days of booking" },
+  { icon: Clock, value: 7, suffix: " days", label: "Installation scheduled within 7 days after payment" },
   { icon: Headset, value: 1, suffix: " day", label: "Any claim acknowledged within 1 working day" },
   { icon: BadgeCheck, value: 100, suffix: "%", label: "Jobs with a written record and safe-charging briefing" },
 ];

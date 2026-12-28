@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { ArrowDown, ArrowUpRight, BadgeCheck, PlugZap, ShieldCheck } from "lucide-react";
+import PartnerBadge from "@/components/PartnerBadge";
 import { whatsappLink } from "@/lib/site";
 import { onReady, prefersReducedMotion } from "@/lib/motion";
 import EnergyField from "@/components/motion/EnergyField";
@@ -106,6 +107,9 @@ export default function Hero() {
               <Button href={whatsappLink()} external variant="outline" size="lg" block icon={<WhatsAppIcon className="h-5 w-5" />}>
                 WhatsApp us
               </Button>
+            </div>
+            <div className="hero-hide hero-fade mt-6 [visibility:hidden]">
+              <PartnerBadge />
             </div>
           </div>
 

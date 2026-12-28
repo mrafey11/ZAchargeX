@@ -19,7 +19,7 @@ export const metadata: Metadata = pageMetadata({
 const prepare = [
   { icon: CalendarDays, title: "Your delivery date", text: "So we can line up your survey around it." },
   { icon: House, title: "Home address", text: "And where you park the car at home." },
-  { icon: Car, title: "Your vehicle", text: "Omoda E5, Jaecoo J7 PHEV or another EV." },
+  { icon: Car, title: "Your vehicle", text: "Make and model, so we know what we're wiring for." },
   { icon: Phone, title: "A phone number", text: "We call you to confirm the survey." },
 ];
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CalendarCheck, PhoneCall, ScanSearch } from "lucide-react";
 import { pageMetadata } from "@/lib/site";
+import { getOptions } from "@/lib/options";
 import BookingForm from "@/components/BookingForm";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -14,13 +15,14 @@ export const metadata: Metadata = pageMetadata({
 const next = [
   { icon: PhoneCall, title: "We call you", text: "To confirm your details and book your site survey." },
   { icon: ScanSearch, title: "Site survey", text: "We assess your home, then send you a written quote." },
-  { icon: CalendarCheck, title: "Installation", text: "Starts only after you approve the quote. We aim to schedule it within 7 days of booking." },
+  { icon: CalendarCheck, title: "Installation", text: "Starts only after you approve the quote. We aim to schedule it within 7 days after payment." },
 ];
 
-export default function BookPage() {
+export default async function BookPage() {
+  const options = await getOptions();
   return (
     <main>
-      <BookingForm />
+      <BookingForm options={options} />
 
       <section className="bg-white py-24 md:py-32">
         <div className="mx-auto max-w-7xl px-5 md:px-8">

@@ -3,7 +3,7 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { ArrowUpRight, Mail, Phone } from "lucide-react";
 import logo from "@/public/logo.jpeg";
-import { NAV_LINKS, SITE, whatsappLink } from "@/lib/site";
+import { NAV_LINKS, PARTNER, SITE, whatsappLink } from "@/lib/site";
 import Marquee from "@/components/motion/Marquee";
 import Magnetic from "@/components/motion/Magnetic";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
@@ -47,11 +47,13 @@ export default function Footer() {
                   <Phone className="h-4 w-4" /> {SITE.phone}
                 </a>
               </li>
-              <li>
-                <a href={`mailto:${SITE.email}`} className="inline-flex items-center gap-3 font-medium hover:opacity-60">
-                  <Mail className="h-4 w-4" /> {SITE.email}
-                </a>
-              </li>
+              {SITE.email && (
+                <li>
+                  <a href={`mailto:${SITE.email}`} className="inline-flex items-center gap-3 font-medium hover:opacity-60">
+                    <Mail className="h-4 w-4" /> {SITE.email}
+                  </a>
+                </li>
+              )}
               <li>
                 <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 font-medium hover:opacity-60">
                   <WhatsAppIcon className="h-4 w-4" /> WhatsApp
@@ -71,6 +73,7 @@ export default function Footer() {
           <p>
             © <CurrentYear /> ZA ChargeX. All rights reserved.
           </p>
+          <p>{PARTNER.statement}</p>
           <p>Islamabad · Rawalpindi</p>
         </div>
       </footer>
