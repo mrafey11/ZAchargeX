@@ -4,7 +4,8 @@ import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Only used for a few small labels, so it is not worth delaying the page for.
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false });
 
 const title = "ZA ChargeX | Home EV Charger Installation in Islamabad & Rawalpindi";
 const description = "Professional home EV charger installation, booked when you take delivery of your EV. One booking, one written quote, one accountable team.";
