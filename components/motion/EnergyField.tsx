@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { prefersReducedMotion } from "@/lib/motion";
+import { DESKTOP_MOTION, matches } from "@/lib/motion";
 
 /**
  * Interactive dot field for the hero, Lusion style but light, in 2D canvas.
  * - Dots ripple with a slow wave.
  * - Dots near the pointer are pushed away and glow lime.
  * - A "charge pulse" ring expands from the bottom right every few seconds.
+ * Phones get one still frame of it, so it costs nothing while scrolling.
  */
 export default function EnergyField({ className = "" }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -17,7 +18,7 @@ export default function EnergyField({ className = "" }: { className?: string }) 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reduce = prefersReducedMotion();
+    const still = !matches(DESKTOP_MOTION);
     const GAP = 26;
     const RADIUS = 170;
     let w = 0;
@@ -38,7 +39,7 @@ export default function EnergyField({ className = "" }: { className?: string }) 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       dots = [];
       for (let y = GAP / 2; y < h; y += GAP) for (let x = GAP / 2; x < w; x += GAP) dots.push({ x, y });
-      if (reduce) draw(0);
+      if (still) draw(2200);
     };
 
     const draw = (t: number) => {
@@ -80,7 +81,7 @@ export default function EnergyField({ className = "" }: { className?: string }) 
       raf = requestAnimationFrame(loop);
     };
     const play = () => {
-      if (running || reduce) return;
+      if (running) return;
       running = true;
       raf = requestAnimationFrame(loop);
     };
@@ -101,6 +102,8 @@ export default function EnergyField({ className = "" }: { className?: string }) 
 
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
+    if (still) return () => ro.disconnect();
+
     const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : pause()));
     io.observe(canvas);
     window.addEventListener("pointermove", onMove, { passive: true });

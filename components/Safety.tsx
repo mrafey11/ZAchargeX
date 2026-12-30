@@ -1,17 +1,9 @@
-"use client";
-
-import { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import { BadgeCheck, Clock, Headset, type LucideIcon } from "lucide-react";
 import Counter from "@/components/motion/Counter";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { prefersReducedMotion } from "@/lib/motion";
+import SafetyMotion from "@/components/motion/SafetyMotion";
 import { CHECKLIST } from "@/lib/content";
 import { CHECKLIST_ICONS } from "@/lib/icons";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const checklist = CHECKLIST.map((c, i) => ({ ...c, icon: CHECKLIST_ICONS[i] }));
 
@@ -22,37 +14,8 @@ const standards: { icon: LucideIcon; value: number; suffix: string; label: strin
 ];
 
 export default function Safety() {
-  const root = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      const items = gsap.utils.toArray<HTMLElement>(".safety-item");
-      if (prefersReducedMotion()) {
-        items.forEach((i) => i.classList.add("is-done"));
-        return;
-      }
-
-      // The progress rail fills as you scroll through the list
-      gsap.fromTo(
-        ".safety-rail",
-        { scaleY: 0 },
-        { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".safety-list", start: "top 65%", end: "bottom 65%", scrub: true } }
-      );
-
-      items.forEach((item) => {
-        ScrollTrigger.create({
-          trigger: item,
-          start: "top 65%",
-          onEnter: () => item.classList.add("is-done"),
-          onLeaveBack: () => item.classList.remove("is-done"),
-        });
-      });
-    },
-    { scope: root }
-  );
-
   return (
-    <section ref={root} className="relative bg-white py-28 md:py-36">
+    <section className="relative bg-white py-28 md:py-36">
       <div className="mx-auto grid max-w-7xl gap-16 px-5 md:px-8 lg:grid-cols-[1fr_1.05fr]">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading
@@ -77,20 +40,21 @@ export default function Safety() {
         </div>
 
         <div className="safety-list relative">
-          <div className="absolute bottom-8 left-[11px] top-8 w-0.5 bg-ink/10" aria-hidden>
-            <div className="safety-rail h-full w-full origin-top bg-lime" />
+          <SafetyMotion />
+          <div className="rail-track absolute bottom-8 left-[11px] top-8 w-0.5 bg-ink/10" aria-hidden>
+            <div className="safety-rail rail-fill h-full w-full origin-top bg-lime" />
           </div>
           <ol className="relative space-y-3 pl-10">
           {checklist.map(({ icon: Icon, title, text }, i) => (
             <li
               key={title}
-              className="safety-item group relative flex items-start gap-5 rounded-3xl border border-ink/10 bg-white p-5 transition-all duration-700 ease-expo [&.is-done]:border-lime/60 [&.is-done]:bg-mint"
+              className="safety-item group relative flex items-start gap-5 rounded-3xl border border-ink/10 bg-white p-5 transition-colors duration-700 ease-expo [&.is-done]:border-lime/60 [&.is-done]:bg-mint"
             >
               <span
                 aria-hidden
-                className="absolute -left-[34px] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-white bg-ink/20 transition-all duration-500 group-[.is-done]:scale-125 group-[.is-done]:bg-lime group-[.is-done]:shadow-[0_0_0_6px_rgba(61,220,42,0.2)]"
+                className="absolute -left-[34px] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-white bg-ink/20 transition duration-500 group-[.is-done]:scale-125 group-[.is-done]:bg-lime group-[.is-done]:shadow-[0_0_0_6px_rgba(61,220,42,0.2)]"
               />
-              <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink/15 bg-white text-muted transition-all duration-500 group-[.is-done]:scale-110 group-[.is-done]:border-lime group-[.is-done]:bg-lime group-[.is-done]:text-ink">
+              <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink/15 bg-white text-muted transition duration-500 group-[.is-done]:scale-110 group-[.is-done]:border-lime group-[.is-done]:bg-lime group-[.is-done]:text-ink">
                 <Icon className="h-5 w-5" />
               </span>
               <div className="pt-1">

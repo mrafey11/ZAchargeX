@@ -1,16 +1,11 @@
 "use client";
 
-import { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-import { prefersReducedMotion } from "@/lib/motion";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+import { useEffect, useRef } from "react";
+import { useDesktopGsap } from "@/lib/use-desktop-gsap";
 
 /**
- * Infinite marquee. It speeds up with scroll velocity and flips direction
- * with scroll direction.
+ * Infinite marquee. On large screens it speeds up and turns with the scroll (GSAP).
+ * On phones it is one plain CSS animation (globals.css) that only runs while it is on screen.
  */
 export default function Marquee({
   children,
@@ -26,25 +21,36 @@ export default function Marquee({
 }) {
   const track = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const el = track.current;
-      if (!el || prefersReducedMotion()) return;
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !el.style.animationDuration) el.style.animationDuration = `${el.scrollWidth / 2 / speed}s`;
+      el.toggleAttribute("data-run", entry.isIntersecting);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [speed]);
 
+  useDesktopGsap(
+    () => track.current,
+    ({ gsap, ScrollTrigger }) => {
+      const el = track.current!;
+      const rest = reverse ? 1 : -1;
       let x = 0;
-      let dir = reverse ? 1 : -1;
+      let dir = rest;
       let boost = 0;
-
-      const st = ScrollTrigger.create({
+      ScrollTrigger.create({
         onUpdate(self) {
           boost = Math.min(Math.abs(self.getVelocity()) / 250, 10);
-          dir = (self.direction === 1 ? -1 : 1) * (reverse ? -1 : 1);
+          dir = (self.direction === 1 ? 1 : -1) * rest;
         },
       });
-
+      let half = el.scrollWidth / 2;
+      const resize = new ResizeObserver(() => (half = el.scrollWidth / 2));
+      resize.observe(el);
       const tick = (_t: number, dt: number) => {
-        const half = el.scrollWidth / 2;
-        if (!half) return;
+        if (!half || !el.hasAttribute("data-run")) return;
         x += dir * speed * (1 + boost) * (dt / 1000);
         boost *= 0.93;
         if (x <= -half) x += half;
@@ -52,18 +58,16 @@ export default function Marquee({
         gsap.set(el, { x });
       };
       gsap.ticker.add(tick);
-
       return () => {
         gsap.ticker.remove(tick);
-        st.kill();
+        resize.disconnect();
       };
-    },
-    { dependencies: [speed, reverse] }
+    }
   );
 
   return (
     <div className={`overflow-hidden ${className}`}>
-      <div ref={track} className="flex w-max will-change-transform">
+      <div ref={track} className={`marquee flex w-max ${reverse ? "marquee-reverse" : ""}`}>
         <div className="flex shrink-0 items-center">{children}</div>
         <div className="flex shrink-0 items-center" aria-hidden>
           {children}

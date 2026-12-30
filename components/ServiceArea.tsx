@@ -1,10 +1,6 @@
-"use client";
-
-import { motion } from "motion/react";
 import { BrickWall, Car, Gauge, MapPin, ParkingSquare } from "lucide-react";
 import { CITIES } from "@/lib/content";
 import type { Options } from "@/lib/booking";
-import { EASE } from "@/lib/motion";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 
@@ -23,20 +19,14 @@ export default function ServiceArea({ cars }: { cars: Options["cars"] }) {
           <SectionHeading title="Two cities, every neighbourhood." />
           <div className="mt-14 grid gap-4 md:grid-cols-2">
             {CITIES.map((c, i) => (
-              <motion.div
-                key={c.name}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.9, delay: i * 0.12, ease: EASE }}
-                whileHover={{ y: -6 }}
-                className={`relative overflow-hidden rounded-[2rem] p-8 md:p-12 ${i === 0 ? "bg-lime" : "bg-pale"}`}
-              >
+              <Reveal key={c.name} delay={i * 0.12}>
+                <div className={`relative h-full overflow-hidden rounded-[2rem] p-8 transition-transform duration-300 hover:-translate-y-1.5 md:p-12 ${i === 0 ? "bg-lime" : "bg-pale"}`}>
                 <MapPin className="h-8 w-8" />
                 <h3 className="display mt-16 text-6xl md:text-7xl">{c.name}</h3>
                 <p className="mt-4 max-w-sm text-lg text-ink/75">{c.text}</p>
                 <span className="display text-outline pointer-events-none absolute right-8 top-8 text-[6rem] leading-none md:right-12 md:top-10">0{i + 1}</span>
-              </motion.div>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>

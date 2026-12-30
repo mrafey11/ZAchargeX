@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Megaphone, X } from "lucide-react";
 import { rememberClosed, trackCampaign, useCampaigns, wasClosed } from "@/lib/campaigns";
+import { refreshScroll } from "@/lib/use-desktop-gsap";
 
 /** A slim strip above the menu. The menu moves down by its height (--banner-height). */
 export default function CampaignBanner() {
@@ -22,7 +22,7 @@ export default function CampaignBanner() {
     const root = document.documentElement;
     const observer = new ResizeObserver(([entry]) => {
       root.style.setProperty("--banner-height", `${entry.borderBoxSize[0].blockSize}px`);
-      ScrollTrigger.refresh(); // the hero makes room for it, so positions below change
+      refreshScroll(); // the hero makes room for it, so positions below change
     });
     observer.observe(strip.current);
     return () => {

@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/c/[slug]">): Prom
 export default function CampaignPage({ params }: PageProps<"/c/[slug]">) {
   return (
     <main className="relative min-h-[100svh] overflow-hidden bg-mint">
-      <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-lime/35 blur-[140px]" />
+      <div className="glow -right-[21rem] -top-[21rem] h-[55rem] w-[55rem] opacity-35" />
       <div className="relative mx-auto max-w-7xl px-5 pb-24 pt-36 md:px-8 md:pb-32 md:pt-44">
         <Suspense fallback={<Loading />}>
           {params.then(({ slug }) => (
@@ -77,7 +77,7 @@ async function Content({ slug }: { slug: string }) {
           </Reveal>
         )}
       </div>
-      <Reveal delay={0.1} className="rounded-[2rem] bg-white p-6 shadow-[0_40px_100px_-40px_rgba(11,26,13,0.35)] md:p-10 lg:sticky lg:top-28">
+      <Reveal delay={0.1} className="rounded-[2rem] bg-white p-6 shadow-[0_40px_100px_-40px_rgba(11,26,13,0.35)] max-lg:shadow-lift md:p-10 lg:sticky lg:top-28">
         <EnquiryForm key={slug} slug={slug} title={campaign.title} />
       </Reveal>
     </div>

@@ -1,11 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import { Phone, Search, SearchX, X } from "lucide-react";
 import { FAQS, type FaqCategory } from "@/lib/content";
 import { SITE, whatsappLink } from "@/lib/site";
-import { EASE } from "@/lib/motion";
+import ActivePill from "@/components/motion/ActivePill";
 import PageHero from "@/components/ui/PageHero";
 import FaqAccordion from "@/components/ui/FaqAccordion";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
@@ -39,7 +38,7 @@ export default function FaqExplorer() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search, e.g. earthing, quote, Rawalpindi"
-            className="w-full rounded-full bg-white py-5 pl-14 pr-14 text-lg shadow-[0_20px_50px_-20px_rgba(11,26,13,0.35)] outline-none ring-ink/10 transition placeholder:text-ink/40 focus:ring-4 [&::-webkit-search-cancel-button]:hidden"
+            className="w-full rounded-full bg-white py-5 pl-14 pr-14 text-lg shadow-[0_20px_50px_-20px_rgba(11,26,13,0.35)] max-lg:shadow-lift outline-none ring-ink/10 transition placeholder:text-ink/40 focus:ring-4 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
@@ -69,7 +68,7 @@ export default function FaqExplorer() {
                   className={`relative rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${active ? "text-ink" : "text-ink/60 hover:text-ink"}`}
                 >
                   {active && (
-                    <motion.span layoutId="faq-cat" transition={{ type: "spring", stiffness: 400, damping: 32 }} className="absolute inset-0 rounded-full bg-lime" />
+                    <ActivePill group="faq-cat" className="rounded-full bg-lime" />
                   )}
                   {!active && <span className="absolute inset-0 rounded-full border border-ink/10" />}
                   <span className="relative">
@@ -84,25 +83,12 @@ export default function FaqExplorer() {
             {items.length === 1 ? "1 question" : `${items.length} questions`} shown
           </p>
           <div className="mt-10">
-            <AnimatePresence mode="wait">
               {items.length ? (
-                <motion.div
-                  key={cat}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.35, ease: EASE }}
-                >
+                <div key={cat} className="rise-in">
                   <FaqAccordion items={items} defaultOpen={query ? 0 : null} />
-                </motion.div>
+                </div>
               ) : (
-                <motion.div
-                  key="empty"
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="rounded-[2rem] bg-mint p-12 text-center"
-                >
+                <div className="rise-in rounded-[2rem] bg-mint p-12 text-center">
                   <SearchX className="mx-auto h-10 w-10 text-leaf" />
                   <p className="display mt-5 text-3xl">No answer for that yet.</p>
                   <p className="mt-2 text-muted">Ask us directly and we&apos;ll reply on WhatsApp.</p>
@@ -114,9 +100,8 @@ export default function FaqExplorer() {
                   >
                     <WhatsAppIcon className="h-5 w-5" /> Ask on WhatsApp
                   </a>
-                </motion.div>
+                </div>
               )}
-            </AnimatePresence>
           </div>
 
           <div className="mt-16 grid gap-3 sm:grid-cols-2">

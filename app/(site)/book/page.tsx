@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CalendarCheck, PhoneCall, ScanSearch } from "lucide-react";
 import { pageMetadata } from "@/lib/site";
 import { getOptions } from "@/lib/options";
-import BookingForm from "@/components/BookingForm";
+import BookingSection from "@/components/BookingSection";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 
@@ -22,7 +22,7 @@ export default async function BookPage() {
   const options = await getOptions();
   return (
     <main>
-      <BookingForm options={options} />
+      <BookingSection options={options} />
 
       <section className="bg-white py-24 md:py-32">
         <div className="mx-auto max-w-7xl px-5 md:px-8">

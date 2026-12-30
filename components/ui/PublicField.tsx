@@ -1,7 +1,3 @@
-"use client";
-
-import { AnimatePresence, motion } from "motion/react";
-
 /** Form fields of the public website: the booking form and campaign enquiry forms. */
 
 export const inputClass = (invalid: boolean) =>
@@ -52,20 +48,9 @@ export function Field({
   );
 }
 
-export function FieldError({ id, error }: { id: string; error?: string }) {
-  return (
-    <AnimatePresence>
-      {error && (
-        <motion.p
-          id={id}
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          className="mt-1.5 text-sm text-red-600"
-        >
-          {error}
-        </motion.p>
-      )}
-    </AnimatePresence>
-  );
-}
+export const FieldError = ({ id, error }: { id: string; error?: string }) =>
+  error ? (
+    <p id={id} className="rise-in mt-1.5 text-sm text-red-600">
+      {error}
+    </p>
+  ) : null;

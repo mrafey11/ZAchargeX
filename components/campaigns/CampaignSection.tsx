@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { trackCampaign, useCampaigns, type PublicCampaign } from "@/lib/campaigns";
+import { refreshScroll } from "@/lib/use-desktop-gsap";
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 import CampaignImage from "./CampaignImage";
@@ -15,7 +15,7 @@ export default function CampaignSection() {
 
   // The page got longer: animations further down need their positions again.
   useEffect(() => {
-    if (count) ScrollTrigger.refresh();
+    if (count) refreshScroll();
   }, [count]);
 
   if (!count) return null;

@@ -1,9 +1,6 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "motion/react";
 import { ArrowUpRight, CircleHelp, MapPin, Package, ReceiptText, ShieldCheck, type LucideIcon } from "lucide-react";
-import { EASE } from "@/lib/motion";
+import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 const tiles: { href: string; label: string; big: string; text: string; icon: LucideIcon; tone: string; span: string }[] = [
@@ -22,17 +19,9 @@ export default function ExplorePages() {
         <SectionHeading title="Everything you need to know, one page each." />
         <div className="mt-16 grid gap-4 md:grid-cols-6">
           {tiles.map(({ href, label, big, text, icon: Icon, tone, span }, i) => (
-            <motion.div
-              key={href}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.9, delay: i * 0.08, ease: EASE }}
-              className={span}
-            >
+            <Reveal key={href} delay={i * 0.08} className={span}>
               <Link
                 href={href}
-
                 className={`group relative flex h-full min-h-[300px] flex-col justify-between gap-10 overflow-hidden rounded-[2rem] p-8 ${tone}`}
               >
                 <span className="absolute inset-0 origin-bottom scale-y-0 rounded-[2rem] bg-ink transition-transform duration-700 ease-expo group-hover:scale-y-100" />
@@ -40,7 +29,7 @@ export default function ExplorePages() {
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-lime transition-colors duration-500 group-hover:bg-lime group-hover:text-ink">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-ink/15 transition-all duration-500 group-hover:rotate-45 group-hover:border-lime group-hover:bg-lime">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-ink/15 transition duration-500 group-hover:rotate-45 group-hover:border-lime group-hover:bg-lime">
                     <ArrowUpRight className="h-5 w-5" />
                   </span>
                 </div>
@@ -50,7 +39,7 @@ export default function ExplorePages() {
                   <p className="mt-3 max-w-sm text-ink/70 transition-colors duration-500 group-hover:text-white/70">{text}</p>
                 </div>
               </Link>
-            </motion.div>
+            </Reveal>
           ))}
         </div>
       </div>

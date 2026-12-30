@@ -6,7 +6,7 @@ type Variant = "primary" | "dark" | "outline";
 const base: Record<Variant, string> = {
   primary: "bg-lime text-ink",
   dark: "bg-ink text-white",
-  outline: "border border-ink/15 bg-white/70 text-ink backdrop-blur",
+  outline: "border border-ink/15 bg-white/70 text-ink lg:backdrop-blur",
 };
 const fill: Record<Variant, string> = {
   primary: "bg-ink",

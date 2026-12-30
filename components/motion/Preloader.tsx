@@ -1,29 +1,28 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
 import logo from "@/public/logo.jpeg";
-import { markReady, prefersReducedMotion } from "@/lib/motion";
+import { DESKTOP_MOTION, markReady, matches } from "@/lib/motion";
+import { useDesktopGsap } from "@/lib/use-desktop-gsap";
 
-gsap.registerPlugin(useGSAP);
-
-/** Full-screen intro: counter to 100, then the panel wipes up to reveal the hero. */
+/**
+ * Full-screen intro on large screens: counter to 100, then the panel wipes up to reveal the hero.
+ * Phones never show it (globals.css), so their page is there straight away.
+ */
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);
   const [done, setDone] = useState(false);
 
-  useGSAP(
-    () => {
-      if (prefersReducedMotion()) {
-        markReady();
-        setDone(true);
-        return;
-      }
-      window.scrollTo(0, 0);
+  useEffect(() => {
+    if (!matches(DESKTOP_MOTION)) markReady();
+  }, []);
 
+  useDesktopGsap(
+    () => root.current,
+    ({ gsap }) => {
+      window.scrollTo(0, 0);
       const counter = { v: 0 };
       gsap
         .timeline({ onComplete: () => setDone(true) })
@@ -44,25 +43,18 @@ export default function Preloader() {
         .to(".pl-inner", { yPercent: -40, opacity: 0, duration: 0.6, ease: "power3.in" })
         .add(markReady, "-=0.15")
         .to(root.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 1, ease: "expo.inOut" }, "-=0.35");
-    },
-    { scope: root }
+      return markReady; // the window became small halfway: nothing may keep waiting
+    }
   );
 
   if (done) return null;
 
   return (
-    <div
-      ref={root}
-      className="zx-preloader fixed inset-0 z-[100] flex items-center justify-center bg-mint"
-      style={{ clipPath: "inset(0% 0% 0% 0%)" }}
-      aria-hidden
-    >
-      <noscript>
-        <style>{`.zx-preloader{display:none}`}</style>
-      </noscript>
+    <div ref={root} className="zx-preloader fixed inset-0 z-[100] items-center justify-center bg-mint" style={{ clipPath: "inset(0% 0% 0% 0%)" }} aria-hidden>
       <div className="pl-inner flex w-[min(80vw,420px)] flex-col items-center">
         <div className="overflow-hidden">
-          <Image src={logo} alt="" priority className="pl-logo h-auto w-full mix-blend-multiply" sizes="420px" />
+          {/* Lazy, so phones (where this is not displayed) don't download it */}
+          <Image src={logo} alt="" loading="lazy" className="pl-logo h-auto w-full mix-blend-multiply" sizes="420px" />
         </div>
         <div className="mt-8 flex w-full items-center gap-4">
           <div className="h-[2px] flex-1 overflow-hidden rounded-full bg-ink/10">

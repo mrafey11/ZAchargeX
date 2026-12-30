@@ -17,12 +17,15 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
+  /* Phones: smaller shadows, cheaper to draw. */
+  --shadow-lift: 0 14px 32px -18px rgba(11, 26, 13, 0.28);
+
   --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
-  scroll-behavior: auto; /* Lenis handles smooth scrolling */
+  scroll-behavior: auto; /* smooth scrolling is started by SmoothScroll.tsx */
 }
 
 body {
@@ -53,9 +56,70 @@ html.lenis body {
   font-weight: 600;
 }
 
-/* Text that GSAP reveals stays hidden until its animation is set up (avoids a flash). */
-.reveal-pending {
-  visibility: hidden;
+/*
+ * Large screens only: the intro covers the page and headlines wait for their GSAP animation.
+ * The query must match DESKTOP_MOTION in lib/motion.ts. Phones never wait: everything is visible
+ * as soon as the HTML arrives. `no-gsap` is set if the animation code could not be loaded.
+ */
+.zx-preloader {
+  display: none;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html:not(.no-gsap) .zx-preloader {
+    display: flex;
+  }
+  html:not(.no-gsap) :is(.reveal-pending, .hero-hide) {
+    visibility: hidden;
+  }
+  html:not([data-ready]) .on-ready {
+    animation-play-state: paused;
+  }
+}
+
+/* Scroll reveals: lib/use-reveal.ts sets data-reveal to "wait", then "in". Only opacity and transform move. */
+.reveal[data-reveal="wait"],
+.stagger[data-reveal="wait"] > *,
+[data-reveal="wait"] .part {
+  opacity: 0;
+  transform: var(--reveal-from, translateY(24px));
+}
+.reveal[data-reveal="in"],
+.stagger[data-reveal="in"] > *,
+[data-reveal="in"] .part {
+  transition:
+    opacity 0.7s var(--ease-out-quint) var(--reveal-delay, 0s),
+    transform 0.9s var(--ease-out-quint) var(--reveal-delay, 0s);
+}
+/* A line or dot that travels should not fade as well. */
+[data-reveal="wait"] .part-solid {
+  opacity: 1;
+}
+[data-reveal="in"] .part-solid {
+  transition-duration: 0.7s, 1.6s;
+}
+.stagger > * {
+  --reveal-from: translateY(18px);
+  --reveal-delay: 0.1s;
+}
+.stagger > :nth-child(2) {
+  --reveal-delay: 0.18s;
+}
+.stagger > :nth-child(3) {
+  --reveal-delay: 0.26s;
+}
+.stagger > :nth-child(4) {
+  --reveal-delay: 0.34s;
+}
+.stagger > :nth-child(n + 5) {
+  --reveal-delay: 0.42s;
+}
+
+/* Soft light. A gradient instead of a blur filter, which phones have to redraw while scrolling. */
+.glow {
+  pointer-events: none;
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgba(61, 220, 42, 1), rgba(61, 220, 42, 0.72) 35%, rgba(61, 220, 42, 0.28) 65%, rgba(61, 220, 42, 0.07) 85%, transparent);
 }
 
 .dot-grid {
@@ -76,9 +140,6 @@ html.lenis body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .reveal-pending {
-    visibility: visible;
-  }
 }
 
 /* Campaign popup: rises in; no movement for people who ask for less. */
@@ -91,5 +152,164 @@ html.lenis body {
       opacity: 0;
       transform: translateY(32px) scale(0.97);
     }
+  }
+}
+
+/* Small one-off entrances. All of them end in the element's normal state. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise-in {
+    animation: rise-in 0.4s var(--ease-out-quint) backwards;
+  }
+  .pop-in {
+    animation: pop-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+  .slide-up {
+    animation: slide-up 0.45s var(--ease-out-quint) backwards;
+  }
+  .drop-in {
+    animation: drop-in 0.9s var(--ease-out-quint) backwards;
+  }
+  .wipe-in {
+    animation: wipe-in 2.4s var(--ease-out-quint) 0.4s backwards;
+  }
+  .draw-line {
+    animation: draw-line 1.8s var(--ease-out-quint) backwards;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Phones: the marquee and the timelines run on the browser's own animation engine, not in JavaScript. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .marquee {
+    animation: marquee 30s linear infinite paused;
+  }
+  .marquee-reverse {
+    animation-direction: reverse;
+  }
+  .marquee[data-run] {
+    animation-play-state: running;
+  }
+  .orbit-node-inner {
+    animation: node-on 0.4s ease-out var(--node-delay, 0s) forwards;
+  }
+  /* The green line fills as its list passes a point 65% down the screen. Otherwise it is simply full. */
+  @supports (animation-timeline: view()) {
+    .rail-track {
+      view-timeline: --rail block;
+      view-timeline-inset: 65% 35%;
+    }
+    .rail-fill {
+      animation: rail linear both;
+      animation-timeline: --rail;
+    }
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes node-on {
+  to {
+    background-color: var(--color-lime);
+    color: var(--color-ink);
+  }
+}
+@keyframes rail {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Large screens: page transition and pulses. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .page-curtain {
+    animation: curtain 1s cubic-bezier(0.87, 0, 0.13, 1) 0.1s both;
+  }
+  .page-mark {
+    animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+  .page-rise {
+    animation: page-rise 1.2s var(--ease-expo) 0.35s backwards;
+  }
+  .pulse-ring {
+    animation: pulse-ring 3s ease-out infinite backwards;
+  }
+}
+@keyframes curtain {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes page-rise {
+  from {
+    transform: translateY(80px);
+  }
+}
+@keyframes pulse-ring {
+  from {
+    transform: scale(0.5);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* Phones: sections further down are laid out and drawn only when they are about to be scrolled into view. */
+@media (max-width: 1023px) {
+  main > section:not(:first-of-type),
+  body > footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1000px;
+  }
+}
+
+/* Touch screens have no hover, so a tap answers at once by dimming. */
+@media (hover: none) {
+  :where(a, button, label, summary) {
+    touch-action: manipulation;
+  }
+  :where(a, button):active {
+    opacity: 0.65;
   }
 }

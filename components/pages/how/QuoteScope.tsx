@@ -19,7 +19,7 @@ export default function QuoteScope() {
         />
 
         <div className="mt-16 grid gap-5 lg:grid-cols-[1.25fr_1fr]">
-          <Reveal className="relative h-full overflow-hidden rounded-[2rem] bg-white p-8 shadow-[0_30px_80px_-40px_rgba(11,26,13,0.25)] md:p-12">
+          <Reveal className="relative h-full overflow-hidden rounded-[2rem] bg-white p-8 shadow-[0_30px_80px_-40px_rgba(11,26,13,0.25)] max-lg:shadow-lift md:p-12">
             <div className="relative flex flex-wrap items-end justify-between gap-6">
               <div>
                 <p className="text-sm font-semibold text-leaf">In every installation</p>

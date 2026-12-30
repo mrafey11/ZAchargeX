@@ -1,44 +1,34 @@
 "use client";
 
 import { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { useGSAP } from "@gsap/react";
-import { onReady, prefersReducedMotion } from "@/lib/motion";
-
-gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+import { DESKTOP_MOTION, onReady } from "@/lib/motion";
+import { useDesktopGsap } from "@/lib/use-desktop-gsap";
+import { useReveal } from "@/lib/use-reveal";
 
 type Props = {
   as?: "h1" | "h2" | "h3" | "p" | "div";
   children: React.ReactNode;
   className?: string;
   delay?: number;
-  /** "lines" slides whole lines up through a mask; "chars" staggers letters. */
-  by?: "lines" | "chars";
 };
 
 /**
- * Masked text reveal (GSAP SplitText). Plays when scrolled into view,
- * and never before the preloader has finished.
+ * Headline reveal. On large screens whole lines slide up through a mask (GSAP SplitText), never before the
+ * preloader has finished. On phones the headline simply rises in.
  */
-export default function TextReveal({ as = "h2", children, className = "", delay = 0, by = "lines" }: Props) {
+export default function TextReveal({ as = "h2", children, className = "", delay = 0 }: Props) {
   const ref = useRef<HTMLElement>(null);
+  useReveal(ref, DESKTOP_MOTION);
 
-  useGSAP(
-    () => {
-      const el = ref.current;
-      if (!el) return;
-      if (prefersReducedMotion()) {
-        el.classList.remove("reveal-pending");
-        return;
-      }
-
+  useDesktopGsap(
+    () => ref.current,
+    ({ gsap, ScrollTrigger, SplitText }) => {
+      const el = ref.current!;
       let cancelReady = () => {};
       let trigger: ScrollTrigger | null = null;
       let played = false;
       const split = SplitText.create(el, {
-        type: by === "chars" ? "lines, chars" : "lines",
+        type: "lines",
         mask: "lines",
         autoSplit: true,
         // autoSplit re-runs this on resize / font load. Once the reveal has played,
@@ -48,15 +38,7 @@ export default function TextReveal({ as = "h2", children, className = "", delay 
           trigger?.kill();
           trigger = null;
           if (played) return;
-          const tween = gsap.from(by === "chars" ? self.chars : self.lines, {
-            yPercent: 115,
-            rotate: by === "chars" ? 0 : 2,
-            duration: by === "chars" ? 0.9 : 1.2,
-            ease: "expo.out",
-            stagger: by === "chars" ? 0.018 : 0.1,
-            delay,
-            paused: true,
-          });
+          const tween = gsap.from(self.lines, { yPercent: 115, rotate: 2, duration: 1.2, ease: "expo.out", stagger: 0.1, delay, paused: true });
           trigger = ScrollTrigger.create({
             trigger: el,
             start: "top 88%",
@@ -76,13 +58,12 @@ export default function TextReveal({ as = "h2", children, className = "", delay 
         trigger?.kill();
         split.revert();
       };
-    },
-    { scope: ref }
+    }
   );
 
   const Tag = as as React.ElementType;
   return (
-    <Tag ref={ref} className={`reveal-pending ${className}`}>
+    <Tag ref={ref} className={`reveal reveal-pending ${className}`}>
       {children}
     </Tag>
   );

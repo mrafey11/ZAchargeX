@@ -11,21 +11,20 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <noscript>
-        <style>{`.reveal-pending,.hero-hide{visibility:visible!important}`}</style>
+        <style>{`.zx-preloader{display:none!important}.reveal-pending,.hero-hide{visibility:visible!important}.on-ready{animation-play-state:running!important}`}</style>
       </noscript>
-      <SmoothScroll>
-        <Preloader />
-        {/* These read the address. Only on /c/[slug] is it unknown at build time, so only there they stream in. */}
-        <Suspense fallback={null}>
-          <CampaignBanner />
-          <Navbar />
-        </Suspense>
-        {children}
-        <Footer />
-        <Suspense fallback={null}>
-          <CampaignPopup />
-        </Suspense>
-      </SmoothScroll>
+      <SmoothScroll />
+      <Preloader />
+      {/* These read the address. Only on /c/[slug] is it unknown at build time, so only there they stream in. */}
+      <Suspense fallback={null}>
+        <CampaignBanner />
+        <Navbar />
+      </Suspense>
+      {children}
+      <Footer />
+      <Suspense fallback={null}>
+        <CampaignPopup />
+      </Suspense>
     </>
   );
 }

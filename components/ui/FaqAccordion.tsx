@@ -1,11 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { Plus } from "lucide-react";
-import { EASE } from "@/lib/motion";
 
-/** Accessible accordion with spring-y Framer Motion open/close. */
+/** Accessible accordion. On phones an answer opens at once and fades in; on large screens it also slides open. */
 export default function FaqAccordion({
   items,
   defaultOpen = 0,
@@ -23,7 +21,7 @@ export default function FaqAccordion({
       {items.map((f, i) => {
         const isOpen = open === f.q;
         return (
-          <motion.div layout="position" key={f.q} className="border-b border-ink/10">
+          <div key={f.q} className="border-b border-ink/10">
             <h3>
               <button
                 onClick={() => setOpen(isOpen ? null : f.q)}
@@ -33,32 +31,25 @@ export default function FaqAccordion({
                 id={`${uid}-q-${i}`}
               >
                 <span className="text-lg font-semibold transition-colors group-hover:text-leaf md:text-2xl">{f.q}</span>
-                <motion.span
-                  animate={{ rotate: isOpen ? 135 : 0, backgroundColor: isOpen ? "#3ddc2a" : "#e2f7d8" }}
-                  transition={{ duration: 0.5, ease: EASE }}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+                <span
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition duration-300 ease-out-quint ${isOpen ? "rotate-[135deg] bg-lime" : "bg-mint-2"}`}
                 >
                   <Plus className="h-5 w-5" />
-                </motion.span>
+                </span>
               </button>
             </h3>
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  id={`${uid}-a-${i}`}
-                  role="region"
-                  aria-labelledby={`${uid}-q-${i}`}
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.5, ease: EASE }}
-                  className="overflow-hidden"
-                >
-                  <p className="max-w-2xl pb-8 text-lg leading-relaxed text-muted">{f.a}</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
+            <div
+              id={`${uid}-a-${i}`}
+              role="region"
+              aria-labelledby={`${uid}-q-${i}`}
+              inert={!isOpen}
+              className={`grid ease-out-quint lg:transition-[grid-template-rows] lg:duration-500 ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+            >
+              <div className="overflow-hidden">
+                <p className={`max-w-2xl pb-8 text-lg leading-relaxed text-muted transition duration-300 ${isOpen ? "" : "-translate-y-2 opacity-0"}`}>{f.a}</p>
+              </div>
+            </div>
+          </div>
         );
       })}
     </div>

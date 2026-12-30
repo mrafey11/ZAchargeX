@@ -59,7 +59,7 @@ export default function ProblemSolution() {
             </Reveal>
 
             <Reveal delay={0.12} className="relative overflow-hidden rounded-[2rem] bg-pale p-8 md:p-12">
-              <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-lime/50 blur-3xl" />
+              <div className="glow -right-44 -top-44 h-[28rem] w-[28rem] opacity-50" />
               <p className="relative text-xs font-semibold uppercase tracking-[0.2em] text-leaf">With ZA ChargeX</p>
               <p className="display relative mt-3 text-4xl md:text-5xl">All arranged</p>
               <p className="relative mt-2 text-sm text-ink/65">One booking at delivery, one written quote, one accountable team.</p>
