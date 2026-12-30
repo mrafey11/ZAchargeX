@@ -40,3 +40,7 @@ export function useSubmission() {
 
 export const isMobile = (phone: string) => /^(\+92|0092|92|0)?3\d{9}$/.test(phone.replace(/[\s().-]/g, ""));
 export const isEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+
+/** Every public form needs an email address, because quotations are sent there. */
+export const emailError = (value: string) =>
+  !value.trim() ? "Please enter your email address" : !isEmail(value.trim()) ? "Please enter a valid email address" : undefined;

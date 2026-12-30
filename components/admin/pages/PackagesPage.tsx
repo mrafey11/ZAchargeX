@@ -18,7 +18,7 @@ export default function PackagesPage() {
   const result = usePackages();
   return (
     <>
-      <PageHeader title="Packages" text="What fills in new quotations and invoices. Changes here never alter documents that already exist." />
+      <PageHeader title="Packages" text="What fills in new quotations and invoices. Changes here never alter documents that already exist. Site visits are quoted separately, with their price in Settings." />
       <Loaded result={result}>{(data) => <PackagesView data={data} />}</Loaded>
     </>
   );
@@ -71,6 +71,7 @@ function PackagesView({ data }: { data: Packages }) {
                 <State on={v.isActive} />
               </div>
               {v.incomplete && <p className="mt-3 rounded-xl bg-amber-100 px-3.5 py-2.5 text-sm font-medium text-amber-900">Not ready: {v.incomplete}.</p>}
+              {v.blanks.length > 0 && <p className="mt-3 rounded-xl bg-amber-100 px-3.5 py-2.5 text-sm font-medium text-amber-900">Drafts only. Fill in the ____ in the price groups below: {v.blanks.join("; ")}.</p>}
               <p className="mt-3 text-sm text-muted">{v.jobDescription || "No job description yet."}</p>
               <ul className="mb-5 mt-4 space-y-2 text-[15px]">
                 {v.groups.map((l) => {
@@ -261,6 +262,7 @@ function GroupDialog({ group, charger, onClose }: { group: PriceGroup | null; ch
           <Input label="Title" name="title" maxLength={120} defaultValue={group?.title} errors={save.errors} />
           <Input label="Price (Rs.)" name="price" inputMode="decimal" defaultValue={group?.price} errors={save.errors} hint="One price for all its items." />
         </div>
+        {JSON.stringify(sections).includes("__") && <p className="rounded-xl bg-amber-100 px-3.5 py-2.5 text-sm font-medium text-amber-900">Replace each ____ with the size your electrician confirmed. Until then, quotations with these items can only be drafts.</p>}
         <SectionsEditor sections={sections} onChange={setSections} errors={save.errors} prefix="sections" />
         <Footer save={save} onClose={onClose} />
       </form>

@@ -27,6 +27,12 @@ export const useSettings = () => useQuery({ queryKey: ["/settings"], queryFn: ({
 /** Packages with every charger version, and why any of them can't be chosen now. */
 export const usePackages = () => useQuery({ queryKey: ["/packages"], queryFn: ({ signal }) => api.get<Packages>("/packages", signal), staleTime: 60_000 });
 
+/** True while the electrician still has to confirm sizes of this document's package, so it can't be sent. */
+export function useDraftOnly(d: { status: string; packageKey: string | null; chargerKw: number | null }) {
+  const { data } = usePackages();
+  return d.status === "draft" && !!data?.versions.find((v) => v.packageKey === d.packageKey && v.chargerKw === d.chargerKw)?.blanks.length;
+}
+
 /** The one list of cars, shared with the website. */
 export const useCars = () =>
   useQuery({ queryKey: ["/public/options"], queryFn: ({ signal }) => api.get<Options>("/public/options", signal), staleTime: 600_000, select: (o) => o.cars });

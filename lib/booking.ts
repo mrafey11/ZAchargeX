@@ -1,4 +1,4 @@
-import { isEmail, isMobile } from "./public-form";
+import { emailError, isMobile } from "./public-form";
 
 // The API (zachargex-backend/src/bookings/bookings.dto.ts) has the final say on these rules.
 // They are repeated here so people see problems before sending.
@@ -38,7 +38,8 @@ export function checkBooking(f: BookingInput): BookingErrors {
   const errors: BookingErrors = {};
   if (f.name.trim().length < 2) errors.name = "Please enter your name";
   if (!isMobile(f.phone)) errors.phone = "Enter a mobile number like 03XX XXXXXXX";
-  if (f.email.trim() && !isEmail(f.email.trim())) errors.email = "Enter a valid email address";
+  const email = emailError(f.email);
+  if (email) errors.email = email;
   if (!f.vehicle) errors.vehicle = "Select your vehicle";
   else if (f.vehicle === OTHER_VEHICLE && f.vehicleOther.trim().length < 2) errors.vehicleOther = "Tell us which car it is";
   // The browser's date field only ever gives a real date or nothing.

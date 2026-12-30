@@ -5,7 +5,7 @@ import { ArrowRight, Check, ChevronDown, Info, LoaderCircle, Mail, MapPin, Messa
 import { AREAS } from "@/lib/booking";
 import { trackCampaign } from "@/lib/campaigns";
 import { scrollToResult } from "@/lib/motion";
-import { isEmail, isMobile, sendPublicForm, useSubmission } from "@/lib/public-form";
+import { emailError, isMobile, sendPublicForm, useSubmission } from "@/lib/public-form";
 import { whatsappLink } from "@/lib/site";
 import { Field, inputClass } from "@/components/ui/PublicField";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
@@ -20,7 +20,8 @@ function check(v: Values): Errors {
   const errors: Errors = {};
   if (v.name.trim().length < 2) errors.name = "Enter your name";
   if (!isMobile(v.phone)) errors.phone = "Enter a mobile number like 0306 5559449";
-  if (v.email.trim() && !isEmail(v.email.trim())) errors.email = "Enter a valid email address";
+  const email = emailError(v.email);
+  if (email) errors.email = email;
   return errors;
 }
 
@@ -97,7 +98,7 @@ export default function EnquiryForm({ slug, title }: { slug: string; title: stri
       <Field id="eq-phone" label="Phone number" error={errors.phone} icon={<Phone className="h-5 w-5" />}>
         <input {...field("phone")} type="tel" inputMode="tel" placeholder="03XX XXXXXXX" autoComplete="tel" />
       </Field>
-      <Field id="eq-email" label="Email" optional error={errors.email} icon={<Mail className="h-5 w-5" />}>
+      <Field id="eq-email" label="Email" error={errors.email} icon={<Mail className="h-5 w-5" />}>
         <input {...field("email")} type="email" placeholder="you@example.com" maxLength={254} autoComplete="email" />
       </Field>
       <Field id="eq-area" label="Area" optional error={errors.area} icon={<MapPin className="h-5 w-5" />}>

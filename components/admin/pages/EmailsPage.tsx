@@ -14,7 +14,7 @@ import { FormError } from "../form";
 import { Button, Details, EmailBadge, PageHeader } from "../ui";
 
 const KINDS: Record<Role, string[]> = {
-  admin: ["booking", "enquiry", "quotation", "invoice", "password_reset"],
+  admin: ["booking", "enquiry", "quotation", "invoice", "password_reset", "staff_invite"],
   sales: ["booking", "enquiry", "quotation"],
   accounts: ["quotation", "invoice"],
 };
@@ -84,7 +84,7 @@ function EmailDialog({ email, onClose }: { email: EmailLog; onClose: () => void 
           <Button variant="outline" onClick={onClose}>
             Close
           </Button>
-          {email.kind !== "password_reset" && (
+          {email.kind !== "password_reset" && email.kind !== "staff_invite" && (
             <Button icon={RefreshCw} busy={resend.busy} disabled={email.status === "sending"} onClick={() => resend.run(undefined)}>
               Send again
             </Button>

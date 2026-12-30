@@ -11,6 +11,7 @@ export function NewQuotationPage() {
   const params = useSearchParams();
   const leadId = params.get("leadId");
   const customerId = params.get("customerId");
+  const siteVisit = params.get("type") === "site_visit";
   const settings = useSettings();
   const fresh = useFreshKey();
   const client = useClient(leadId ? "lead" : "customer", leadId ?? customerId);
@@ -18,9 +19,9 @@ export function NewQuotationPage() {
   return (
     <>
       <BackLink href="/admin/quotations">All quotations</BackLink>
-      <PageHeader title="New quotation" text="It is saved as a draft. You can check the PDF before sending." />
+      <PageHeader title={siteVisit ? "New site visit quotation" : "New quotation"} text="It is saved as a draft. You can check the PDF before sending." />
       <Loaded result={settings}>
-        {(s) => (wanted ? <Loaded result={client}>{(c) => <DocumentEditor key={fresh} kind="quotation" settings={s} initialClient={c} />}</Loaded> : <DocumentEditor key={fresh} kind="quotation" settings={s} />)}
+        {(s) => (wanted ? <Loaded result={client}>{(c) => <DocumentEditor key={fresh} kind="quotation" settings={s} siteVisit={siteVisit} initialClient={c} />}</Loaded> : <DocumentEditor key={fresh} kind="quotation" settings={s} siteVisit={siteVisit} />)}
       </Loaded>
     </>
   );

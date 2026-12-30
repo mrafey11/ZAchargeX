@@ -36,8 +36,7 @@ export default async function Packages({ heading = true }: { heading?: boolean }
           {packages.map((p, i) => (
             <Reveal key={p.key} delay={i * 0.1} className="h-full">
               <article className={`flex h-full flex-col rounded-[2rem] p-7 md:p-9 ${TONES[p.key]}`}>
-                <p className="font-semibold text-ink/70">Package {i + 1}</p>
-                <h3 className="display mt-2 text-3xl md:text-4xl lg:min-h-[3.3em] lg:text-[2.1rem] xl:min-h-[2.2em] xl:text-4xl">{p.name}</h3>
+                <h3 className="display text-3xl md:text-4xl lg:min-h-[3.3em] lg:text-[2.1rem] xl:min-h-[2.2em] xl:text-4xl">{p.name}</h3>
                 <p className="mt-4 text-ink/75">{p.bestFor}.</p>
                 <ul className="mt-8 flex-1 space-y-3 border-t border-ink/10 pt-7">
                   {ROWS.filter((r) => p.includes.includes(r.key)).map(({ key, label, icon: Icon }) => (
@@ -73,10 +72,9 @@ export default async function Packages({ heading = true }: { heading?: boolean }
                 <th scope="col" className="pb-5 pr-2 text-sm font-semibold text-muted sm:text-base">
                   What&apos;s included
                 </th>
-                {packages.map((p, i) => (
-                  <th key={p.key} scope="col" className="px-1 pb-5 text-center font-semibold sm:px-3">
-                    <span className="block text-sm sm:text-base">Package {i + 1}</span>
-                    <span className="mt-1 hidden text-sm font-normal text-muted md:block">{p.name}</span>
+                {packages.map((p) => (
+                  <th key={p.key} scope="col" className="px-1 pb-5 text-center text-xs font-semibold leading-snug sm:px-3 sm:text-base">
+                    {p.name}
                   </th>
                 ))}
               </tr>
@@ -114,9 +112,9 @@ export default async function Packages({ heading = true }: { heading?: boolean }
               <tr className="border-t border-ink/10 sm:hidden">
                 <td colSpan={packages.length + 1} className="pt-4 text-sm leading-snug">
                   <p className="font-medium">Best for</p>
-                  {packages.map((p, i) => (
+                  {packages.map((p) => (
                     <p key={p.key} className="mt-2 text-muted">
-                      <span className="font-semibold text-ink">Package {i + 1}:</span> {p.bestFor}
+                      <span className="font-semibold text-ink">{p.name}:</span> {p.bestFor}
                     </p>
                   ))}
                 </td>

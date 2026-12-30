@@ -112,7 +112,30 @@ export function ForgotPasswordForm() {
   );
 }
 
-export function ResetPasswordForm() {
+export const ResetPasswordForm = () => (
+  <NewPasswordForm
+    endpoint="/auth/reset-password"
+    title="Choose a new password"
+    text="Use at least 10 characters. You'll be signed out on other devices."
+    done="Password changed"
+    incomplete="Open the link from your email again, or ask for a new one."
+    retry={{ href: "/admin/forgot-password", label: "Send a new link" }}
+  />
+);
+
+/** From the invitation email: new staff choose their first password here. */
+export const AcceptInviteForm = () => (
+  <NewPasswordForm
+    endpoint="/auth/accept-invite"
+    title="Welcome to ZA ChargeX"
+    text="Choose a password for your CRM account. Use at least 10 characters."
+    done="Your password is saved"
+    incomplete="Open the link from your invitation email again, or ask your admin for a new one."
+    retry={{ href: "/admin/login", label: "Go to sign in" }}
+  />
+);
+
+function NewPasswordForm({ endpoint, title, text, done: doneTitle, incomplete, retry }: { endpoint: string; title: string; text: string; done: string; incomplete: string; retry: { href: string; label: string } }) {
   const params = useSearchParams();
   const [token] = useState(() => params.get("token") ?? "");
   const [done, setDone] = useState(false);
@@ -121,22 +144,22 @@ export function ResetPasswordForm() {
 
   // Take the one-time token out of the address bar and history.
   useEffect(() => {
-    if (token) window.history.replaceState(null, "", "/admin/reset-password");
+    if (token) window.history.replaceState(null, "", window.location.pathname);
   }, [token]);
 
   if (done || !token) {
     return (
       <div role="status">
-        <Title title={done ? "Password changed" : "This link is incomplete"} text={done ? "You can sign in with your new password." : "Open the link from your email again, or ask for a new one."} />
+        <Title title={done ? doneTitle : "This link is incomplete"} text={done ? "You can sign in with your new password." : incomplete} />
         <p className="mt-8">
-          <TextLink href={done ? "/admin/login" : "/admin/forgot-password"}>{done ? "Go to sign in" : "Send a new link"}</TextLink>
+          <TextLink href={done ? "/admin/login" : retry.href}>{done ? "Go to sign in" : retry.label}</TextLink>
         </p>
       </div>
     );
   }
   return (
     <>
-      <Title title="Choose a new password" text="Use at least 10 characters. You'll be signed out on other devices." />
+      <Title title={title} text={text} />
       <form
         className="mt-8 space-y-5"
         onSubmit={(e) => {
@@ -146,7 +169,7 @@ export function ResetPasswordForm() {
           if (password !== form.get("confirm")) return setMismatch(true);
           setMismatch(false);
           void submit(async () => {
-            await api.post("/auth/reset-password", { token, password }, { auth: false });
+            await api.post(endpoint, { token, password }, { auth: false });
             setDone(true);
           });
         }}
@@ -155,7 +178,7 @@ export function ResetPasswordForm() {
         <PasswordInput label="Repeat the new password" name="confirm" autoComplete="new-password" required errors={mismatch ? { confirm: "The two passwords don't match" } : {}} />
         <FormError>{formError}</FormError>
         <Button type="submit" busy={busy} className="w-full">
-          Save new password
+          Save password
         </Button>
       </form>
     </>

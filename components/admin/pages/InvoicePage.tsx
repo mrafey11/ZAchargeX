@@ -6,10 +6,10 @@ import { useState } from "react";
 import { Ban, Banknote, Check, Pencil } from "lucide-react";
 import { api } from "@/lib/admin/api";
 import { dateTime, day, money } from "@/lib/admin/format";
-import { useAction, useRecord } from "@/lib/admin/hooks";
-import { chargerLabel } from "@/lib/admin/labels";
+import { useAction, useDraftOnly, useMe, useRecord, useSettings } from "@/lib/admin/hooks";
+import { chargerLabel, documentLabel } from "@/lib/admin/labels";
 import type { InvoiceDetail } from "@/lib/admin/types";
-import { DocumentItems, EmailsCard, PdfButton, SendButtons, SendsCard } from "../DocumentView";
+import { DocumentItems, EmailsCard, PdfButton, SendButtons, SendsCard, Warning } from "../DocumentView";
 import { PaymentDialog, PaymentsCard } from "../payments";
 import ReasonDialog from "../ReasonDialog";
 import { BackLink, Badge, Button, ButtonLink, Card, Details, Loaded, PageHeader } from "../ui";
@@ -29,6 +29,14 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
   const [open, setOpen] = useState<"cancel" | "pay" | null>(null);
   const path = `/invoices/${i.id}`;
   const issue = useAction(() => api.post(`${path}/issue`), { success: `${i.number} issued`, toastErrors: true });
+  const draftOnly = useDraftOnly(i);
+  const { data: settings } = useSettings();
+  const { data: me } = useMe();
+  const noBank = settings && !settings.bankAccount && (
+    <>
+      No bank account is saved, so this invoice doesn&apos;t say where to pay. {me?.role === "admin" ? <Link href="/admin/settings" className="underline">Add it in Settings</Link> : "Ask an admin to add it in Settings"} first, or send it anyway.
+    </>
+  );
   const draft = i.status === "draft";
   const cancelled = i.status === "cancelled";
   const payable = i.status === "sent" || i.status === "partially_paid" || i.status === "overdue";
@@ -38,7 +46,7 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
         title={i.number}
         text={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Badge value={i.status} /> {i.clientName}
+            <Badge value={i.status} /> {documentLabel(i)}, {i.clientName}
           </span>
         }
       >
@@ -48,12 +56,14 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
             <ButtonLink variant="outline" icon={Pencil} href={`/admin/invoices/${i.id}/edit`}>
               Edit
             </ButtonLink>
-            <Button variant="outline" icon={Check} busy={issue.busy} onClick={() => issue.run(undefined)}>
-              Mark as sent
-            </Button>
+            {!draftOnly && (
+              <Button variant="outline" icon={Check} busy={issue.busy} onClick={() => issue.run(undefined)}>
+                Mark as sent
+              </Button>
+            )}
           </>
         )}
-        {!cancelled && <SendButtons path={path} number={i.number} clientEmail={i.clientEmail} clientPhone={i.clientPhone} again={!draft} />}
+        {!cancelled && !draftOnly && <SendButtons warning={noBank} path={path} number={i.number} clientEmail={i.clientEmail} clientPhone={i.clientPhone} again={!draft} />}
         {payable && (
           <Button icon={Banknote} onClick={() => setOpen("pay")}>
             Record payment
@@ -61,6 +71,8 @@ function InvoiceView({ invoice: i }: { invoice: InvoiceDetail }) {
         )}
       </PageHeader>
 
+      {draftOnly && <Warning className="mb-5">Draft only for now. The {chargerLabel(i.chargerKw)} breaker, ELCB, SPD and cable sizes are not confirmed yet. Once an admin fills them in on the Packages page, edit this draft and select the package again.</Warning>}
+      {draft && noBank && <Warning className="mb-5">{noBank}</Warning>}
       {cancelled && (
         <p className="mb-5 rounded-2xl bg-ink/8 px-5 py-3.5">
           <span className="font-semibold">Cancelled {dateTime(i.cancelledAt)}.</span> {i.cancelReason}

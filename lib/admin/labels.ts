@@ -1,6 +1,6 @@
 import { NOT_SURE } from "@/lib/booking";
 import { sentence } from "./format";
-import type { LeadSource, LeadStatus, PackageInfo, Placement } from "./types";
+import type { DocumentKind, LeadSource, LeadStatus, PackageInfo, Placement } from "./types";
 
 export const LEAD_STATUSES: LeadStatus[] = ["new", "contacted", "quoted", "won", "lost"];
 
@@ -20,6 +20,10 @@ export const NOT_SPECIFIED = "Not specified";
 export const chargerLabel = (kw: number | null) => (kw ? `${kw} kW` : NOT_SPECIFIED);
 export const packageLabel = (key: string | null, packages: PackageInfo[] = []) =>
   key === null ? NOT_SPECIFIED : key === NOT_SURE.key ? "Not sure, wants advice" : (packages.find((p) => p.key === key)?.name ?? "…");
+
+/** What a quotation or invoice is for. */
+export const documentLabel = (d: { kind: DocumentKind; packageName: string }) => (d.kind === "site_visit" ? "Site Visit" : d.packageName || "Custom");
+export const packageFilter = (packages: PackageInfo[] = []) => [...packages.map((p) => ({ value: p.key as string, label: p.name })), { value: "site_visit", label: "Site Visit" }, { value: "custom", label: "Custom" }];
 
 export const QUOTATION_STATUSES = [...["draft", "sent", "accepted", "rejected", "expired"].map((value) => ({ value, label: sentence(value) })), { value: "superseded", label: "Replaced" }];
 

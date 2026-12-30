@@ -6,7 +6,7 @@ import { Check, Eye, FileDown, Mail, MessageCircle, RefreshCw } from "lucide-rea
 import { api, getFile, saveFile } from "@/lib/admin/api";
 import { dateTime, money } from "@/lib/admin/format";
 import { useAction } from "@/lib/admin/hooks";
-import { channelLabel, chargerLabel } from "@/lib/admin/labels";
+import { channelLabel, chargerLabel, documentLabel } from "@/lib/admin/labels";
 import type { EmailLog, InvoiceDetail, QuotationDetail, Send, SentEmail } from "@/lib/admin/types";
 import { TotalRows } from "./DocumentEditor";
 import { Dialog, useToast } from "./feedback";
@@ -16,7 +16,7 @@ import { Button, Card, EmailBadge, Loaded } from "./ui";
 export function DocumentItems({ doc, children }: { doc: QuotationDetail | InvoiceDetail; children?: React.ReactNode }) {
   const groups = doc.groups?.filter((g) => g.selected);
   return (
-    <Card title={doc.packageName ? `${doc.packageName}, ${chargerLabel(doc.chargerKw)}` : "Custom"}>
+    <Card title={doc.packageName ? `${doc.packageName}, ${chargerLabel(doc.chargerKw)}` : documentLabel(doc)}>
       {doc.jobDescription && <p className="-mt-2 mb-5 whitespace-pre-line text-muted">{doc.jobDescription}</p>}
       {groups ? (
         <ul className="space-y-6">
@@ -129,27 +129,26 @@ function PdfDialog({ path, number, onClose }: { path: string; number: string; on
   );
 }
 
-type Sendable = { path: string; number: string; clientEmail: string | null; clientPhone: string | null };
+type Sendable = { path: string; number: string; clientEmail: string | null; clientPhone: string | null; warning?: React.ReactNode };
 
-/** "Send by Email" leads when there is an email address, otherwise WhatsApp does. Both are always there. */
-export function SendButtons({ path, number, clientEmail, clientPhone, again }: Sendable & { again: boolean }) {
+export const Warning = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+  <p className={`rounded-2xl bg-amber-100 px-5 py-3.5 font-medium text-amber-900 ${className}`}>{children}</p>
+);
+
+/** "Send by Email" is the main button and "Send on WhatsApp" the second. `warning` is shown before either is sent. */
+export function SendButtons({ path, number, clientEmail, clientPhone, warning, again }: Sendable & { again: boolean }) {
   const [open, setOpen] = useState<"email" | "whatsapp" | null>(null);
   const close = () => setOpen(null);
-  const byEmail = (
-    <Button key="email" variant={clientEmail && !again ? "primary" : "outline"} icon={Mail} onClick={() => setOpen("email")}>
-      {again ? "Email again" : "Send by Email"}
-    </Button>
-  );
-  const byWhatsApp = (
-    <Button key="whatsapp" variant={clientEmail || again ? "outline" : "primary"} icon={MessageCircle} onClick={() => setOpen("whatsapp")}>
-      {again ? "WhatsApp again" : "Send on WhatsApp"}
-    </Button>
-  );
   return (
     <>
-      {clientEmail ? [byWhatsApp, byEmail] : [byEmail, byWhatsApp]}
-      {open === "email" && <EmailDialog path={path} number={number} email={clientEmail} onClose={close} />}
-      {open === "whatsapp" && <WhatsAppDialog path={path} number={number} phone={clientPhone} onClose={close} />}
+      <Button variant={again ? "outline" : "primary"} icon={Mail} onClick={() => setOpen("email")}>
+        {again ? "Email again" : "Send by Email"}
+      </Button>
+      <Button variant="outline" icon={MessageCircle} onClick={() => setOpen("whatsapp")}>
+        {again ? "WhatsApp again" : "Send on WhatsApp"}
+      </Button>
+      {open === "email" && <EmailDialog path={path} number={number} email={clientEmail} warning={warning} onClose={close} />}
+      {open === "whatsapp" && <WhatsAppDialog path={path} number={number} phone={clientPhone} warning={warning} onClose={close} />}
     </>
   );
 }
@@ -157,7 +156,7 @@ export function SendButtons({ path, number, clientEmail, clientPhone, again }: S
 type Prepared = { token: string; message: string; whatsappUrl: string };
 
 /** Opens WhatsApp with the message and a private PDF link. Marked as sent only once staff say it was. */
-function WhatsAppDialog({ path, number, phone, onClose }: { path: string; number: string; phone: string | null; onClose: () => void }) {
+function WhatsAppDialog({ path, number, phone, warning, onClose }: { path: string; number: string; phone: string | null; warning?: React.ReactNode; onClose: () => void }) {
   const [ready, setReady] = useState<Prepared>();
   const [opened, setOpened] = useState(false);
   const prepare = useAction(() => api.post<Prepared>(`${path}/whatsapp`), { onDone: setReady });
@@ -172,6 +171,7 @@ function WhatsAppDialog({ path, number, phone, onClose }: { path: string; number
     <Dialog title={`Send ${number} on WhatsApp`} onClose={close}>
       {!ready ? (
         <div className="space-y-5">
+          {warning && <Warning>{warning}</Warning>}
           <p className="text-muted">
             {phone ? `Opens a WhatsApp chat with ${phone}.` : "This customer has no phone number, so you choose the chat in WhatsApp yourself."} The message includes a private link to the PDF that works for 30 days.
           </p>
@@ -218,7 +218,7 @@ function WhatsAppDialog({ path, number, phone, onClose }: { path: string; number
 }
 
 /** Emails the PDF. The document is marked as sent even if the mail server fails, and the email can be sent again. */
-function EmailDialog({ path, number, email, onClose }: { path: string; number: string; email: string | null; onClose: () => void }) {
+function EmailDialog({ path, number, email, warning, onClose }: { path: string; number: string; email: string | null; warning?: React.ReactNode; onClose: () => void }) {
   const toast = useToast();
   const send = useAction((body: Record<string, unknown>) => api.post<{ emailSent: boolean }>(`${path}/send`, body), {
     onDone: ({ emailSent }) => {
@@ -235,6 +235,7 @@ function EmailDialog({ path, number, email, onClose }: { path: string; number: s
           send.run(Object.fromEntries(new FormData(e.currentTarget)));
         }}
       >
+        {warning && <Warning>{warning}</Warning>}
         <Input label="To" name="to" type="email" required defaultValue={email ?? ""} errors={send.errors} />
         <Textarea label="Message" name="message" rows={5} optional maxLength={2000} errors={send.errors} hint="Leave empty for a short standard message. The PDF is attached." />
         <FormError>{send.formError}</FormError>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import {
-  CalendarClock, Check, CircleDot, FilePen, FileText, Mail, MessageSquareText, Pencil, RefreshCw, Sparkles, UserCheck, UserRound, UserRoundCheck, type LucideIcon,
+  CalendarClock, Check, CircleDot, FilePen, FileText, Mail, MapPin, MessageSquareText, Pencil, RefreshCw, Sparkles, UserCheck, UserRound, UserRoundCheck, type LucideIcon,
 } from "lucide-react";
 import { api } from "@/lib/admin/api";
 import { dateOf, dateTime, day, today } from "@/lib/admin/format";
@@ -75,6 +75,9 @@ function LeadView({ lead }: { lead: LeadDetail }) {
         </Button>
         <ButtonLink variant="outline" href={`/admin/quotations/new?leadId=${lead.id}`} icon={FileText}>
           New quotation
+        </ButtonLink>
+        <ButtonLink variant="outline" href={`/admin/quotations/new?type=site_visit&leadId=${lead.id}`} icon={MapPin}>
+          Site visit quotation
         </ButtonLink>
         {lead.customerId ? (
           <ButtonLink href={`/admin/customers/${lead.customerId}`} icon={UserRound}>

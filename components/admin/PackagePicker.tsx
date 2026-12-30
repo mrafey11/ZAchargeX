@@ -62,7 +62,7 @@ export default function PackagePicker({
   const cards: { key: string | null; name: string; text: string; reason?: string | null }[] = packages.map((p) => ({
     key: p.key,
     name: p.name,
-    text: p.bestFor,
+    text: forDocument && versions.find((v) => v.packageKey === p.key && v.chargerKw === charger)?.blanks.length ? "Draft only for now: some sizes are not confirmed yet." : p.bestFor,
     reason: !forDocument ? null : !charger ? "Select the charger type first." : versions.find((v) => v.packageKey === p.key && v.chargerKw === charger)?.unavailable,
   }));
   if (forDocument) cards.push({ key: "custom", name: "Custom (blank)", text: "Type your own items and prices." });

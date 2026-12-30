@@ -6,10 +6,10 @@ import { useState } from "react";
 import { Check, FilePlus2, Pencil, ReceiptText, RotateCcw, X } from "lucide-react";
 import { api } from "@/lib/admin/api";
 import { dateTime, day } from "@/lib/admin/format";
-import { useAction, useMe, useRecord } from "@/lib/admin/hooks";
-import { chargerLabel, EARTHING_CHECKS } from "@/lib/admin/labels";
+import { useAction, useDraftOnly, useMe, useRecord } from "@/lib/admin/hooks";
+import { chargerLabel, documentLabel, EARTHING_CHECKS } from "@/lib/admin/labels";
 import type { QuotationDetail } from "@/lib/admin/types";
-import { DocumentItems, EmailsCard, PdfButton, SendButtons, SendsCard } from "../DocumentView";
+import { DocumentItems, EmailsCard, PdfButton, SendButtons, SendsCard, Warning } from "../DocumentView";
 import { ConfirmDialog } from "../feedback";
 import { LinkedRows } from "../linked";
 import { BackLink, Badge, Button, ButtonLink, Card, Details, Loaded, PageHeader } from "../ui";
@@ -37,6 +37,7 @@ function QuotationView({ q }: { q: QuotationDetail }) {
     onDone: ({ invoiceId }) => router.push(`/admin/invoices/${invoiceId}`),
   });
   const revise = useAction(() => api.post<{ id: string }>(`${path}/revise`), { success: "Revised quotation created as a draft", toastErrors: true, onDone: ({ id }) => router.push(`/admin/quotations/${id}/edit`) });
+  const draftOnly = useDraftOnly(q);
   const canInvoice = me?.role !== "sales";
   const invoiced = !!q.invoiceId && q.invoiceStatus !== "cancelled";
   const canRevise = q.status !== "draft" && q.status !== "superseded" && !invoiced;
@@ -47,7 +48,7 @@ function QuotationView({ q }: { q: QuotationDetail }) {
         title={q.number}
         text={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Badge value={q.status} /> {q.clientName}
+            <Badge value={q.status} /> {documentLabel(q)}, {q.clientName}
           </span>
         }
       >
@@ -57,9 +58,11 @@ function QuotationView({ q }: { q: QuotationDetail }) {
             <ButtonLink variant="outline" icon={Pencil} href={`/admin/quotations/${q.id}/edit`}>
               Edit
             </ButtonLink>
-            <Button variant="outline" icon={Check} busy={move.busy} onClick={() => move.run("sent")}>
-              Mark as sent
-            </Button>
+            {!draftOnly && (
+              <Button variant="outline" icon={Check} busy={move.busy} onClick={() => move.run("sent")}>
+                Mark as sent
+              </Button>
+            )}
           </>
         )}
         {canRevise && (
@@ -67,7 +70,7 @@ function QuotationView({ q }: { q: QuotationDetail }) {
             Create revised quotation
           </Button>
         )}
-        {(q.status === "draft" || q.status === "sent") && <SendButtons path={path} number={q.number} clientEmail={q.clientEmail} clientPhone={q.clientPhone} again={q.status === "sent"} />}
+        {(q.status === "draft" || q.status === "sent") && !draftOnly && <SendButtons path={path} number={q.number} clientEmail={q.clientEmail} clientPhone={q.clientPhone} again={q.status === "sent"} />}
         {(q.status === "sent" || q.status === "expired") && (
           <Button variant="danger" icon={X} onClick={() => setOpen("reject")}>
             Rejected
@@ -90,6 +93,7 @@ function QuotationView({ q }: { q: QuotationDetail }) {
         )}
       </PageHeader>
 
+      {draftOnly && <Warning className="mb-5">Draft only for now. The {chargerLabel(q.chargerKw)} breaker, ELCB, SPD and cable sizes are not confirmed yet. Once an admin fills them in on the Packages page, edit this draft and select the package again.</Warning>}
       {q.status === "expired" && <p className="mb-5 rounded-2xl bg-amber-100 px-5 py-3.5 font-medium text-amber-900">This quotation expired on {day(q.validUntil)}. Create a revised quotation to offer it again.</p>}
       {q.status === "superseded" && <p className="mb-5 rounded-2xl bg-ink/8 px-5 py-3.5 font-medium">A newer version replaced this quotation, so it can no longer be accepted.</p>}
       {q.status === "draft" && q.needsEarthingCheck && !q.earthingCheck && (

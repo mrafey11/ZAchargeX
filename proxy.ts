@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const OPEN_PAGES = ["/admin/login", "/admin/forgot-password", "/admin/reset-password"];
+const OPEN_PAGES = ["/admin/login", "/admin/forgot-password", "/admin/reset-password", "/admin/accept-invite"];
 
 /**
  * Tells the API each visitor's address, for its rate limits. It would otherwise see one address for

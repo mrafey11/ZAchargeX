@@ -6,7 +6,8 @@ export type Page<T> = { data: T[]; page: number; pageSize: number; total: number
 
 export type User = { id: string; email: string; fullName: string; role: Role };
 
-export type Staff = User & { isActive: boolean; createdAt: string };
+/** `invited`: hasn't chosen a password yet. */
+export type Staff = User & { isActive: boolean; invited: boolean; createdAt: string };
 
 export type Settings = {
   name: string;
@@ -22,6 +23,8 @@ export type Settings = {
   bankDetails: string;
   quotationTerms: string;
   invoiceTerms: string;
+  siteVisitPrice: string;
+  siteVisitTerms: string;
   quotationValidDays: number;
   invoiceDueDays: number;
   defaultTaxPercent: string;
@@ -59,7 +62,10 @@ export type LeadFields = {
 
 export type Lead = LeadFields & { nextFollowUp: string | null; enquiryCount: number };
 
-export type LinkedDocument = { id: string; number: string; status: string; total: string; balance?: string; createdAt?: string; issueDate?: string };
+/** Site visits are always quoted and invoiced on their own document. */
+export type DocumentKind = "installation" | "site_visit";
+
+export type LinkedDocument = { id: string; number: string; kind: DocumentKind; packageName: string; status: string; total: string; balance?: string; createdAt?: string; issueDate?: string };
 
 export type LeadDetail = LeadFields & {
   booking: ({ reference: string; vehicle: string; deliveryDate: string; area: string } & Installation) | null;
@@ -157,6 +163,8 @@ export type PackageVersion = {
   groups: { groupId: string; isAddon: boolean; onByDefault: boolean }[];
   /** What is still missing before it can be switched on. */
   incomplete: string | null;
+  /** Sizes marked "____". Until they are filled in, documents with this version stay drafts. */
+  blanks: string[];
   /** Why staff can't choose it now. */
   unavailable: string | null;
 };
@@ -169,6 +177,7 @@ export type SentEmail = { id: string; to: string; status: string; error: string 
 type DocumentBase = Totals & {
   id: string;
   number: string;
+  kind: DocumentKind;
   clientName: string;
   clientPhone: string | null;
   clientEmail: string | null;

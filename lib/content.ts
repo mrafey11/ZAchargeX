@@ -75,12 +75,12 @@ export const FAQS: { q: string; a: string; cat: FaqCategory }[] = [
   {
     cat: "Quotes",
     q: "What else could be on my quote?",
-    a: "The site visit, materials and cabling, new earthing where your home needs it, and any major electrical upgrades. Each one is listed on your quote. The charger unit itself is not included.",
+    a: "Materials and cabling, new earthing where your home needs it, and any major electrical upgrades. Each one is listed on your quote. The site visit has its own separate quote. The charger unit itself is not included.",
   },
   {
     cat: "Quotes",
     q: "Which installation packages do you offer?",
-    a: "Three: Labour Only, for customers who already have the required material; Labour + Material, for homes that already have proper earthing; and the Full Package, which adds earthing. See the Services page to compare them. If you're not sure, choose \"Not sure, please advise me\" when you book.",
+    a: "Three: Labour Only, for customers who already have the required material; Labour + Material, for homes that already have proper earthing; and Labour + Material + Earthing, for homes that also need new earthing. See the Services page to compare them. If you're not sure, choose \"Not sure, please advise me\" when you book.",
   },
   {
     cat: "Quotes",

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { dateOf, day, money } from "@/lib/admin/format";
+import { documentLabel } from "@/lib/admin/labels";
 import type { LinkedDocument } from "@/lib/admin/types";
 import { Badge } from "./ui";
 
@@ -24,12 +25,13 @@ export function LinkedRows<T extends { id: string }>({ rows, href, main, sub, en
   );
 }
 
+/** Package and site visit documents together, each named by what it is for. */
 export const LinkedDocuments = ({ rows, base }: { rows: LinkedDocument[]; base: "/admin/quotations" | "/admin/invoices" }) => (
   <LinkedRows
     rows={rows}
     href={(d) => `${base}/${d.id}`}
-    main={(d) => d.number}
-    sub={(d) => `${money(d.total)}, ${d.issueDate ? day(d.issueDate) : d.createdAt ? dateOf(d.createdAt) : ""}`}
+    main={documentLabel}
+    sub={(d) => `${d.number}, ${money(d.total)}, ${d.issueDate ? day(d.issueDate) : d.createdAt ? dateOf(d.createdAt) : ""}`}
     end={(d) => <Badge value={d.status} />}
   />
 );

@@ -53,6 +53,10 @@ function SettingsForm({ settings }: { settings: Settings }) {
           <Input label="Valid for (days)" name="quotationValidDays" type="number" min={1} max={365} defaultValue={settings.quotationValidDays} required errors={errors} className="max-w-48" />
           <Textarea label="Default terms" name="quotationTerms" rows={10} hint="One term per line. A package can have its own terms instead." defaultValue={settings.quotationTerms} optional errors={errors} className="mt-5" />
         </Card>
+        <Card title="Site visits">
+          <Input label="Price per visit (Rs.)" name="siteVisitPrice" inputMode="decimal" defaultValue={settings.siteVisitPrice.replace(/\.00$/, "")} required errors={errors} className="max-w-48" />
+          <Textarea label="Terms" name="siteVisitTerms" rows={7} hint="One term per line. If you change the price, change it in the terms too." defaultValue={settings.siteVisitTerms} optional errors={errors} className="mt-5" />
+        </Card>
         <Card title="Invoices">
           <Input label="Due after (days)" name="invoiceDueDays" type="number" min={0} max={365} defaultValue={settings.invoiceDueDays} required errors={errors} className="max-w-48" />
           <Textarea label="Default terms" name="invoiceTerms" rows={10} hint="For invoices made without a quotation. The others copy the quotation's terms." defaultValue={settings.invoiceTerms} optional errors={errors} className="mt-5" />

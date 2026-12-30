@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { FileText, Pencil, ReceiptText } from "lucide-react";
+import { FileText, MapPin, Pencil, ReceiptText } from "lucide-react";
 import { dateOf } from "@/lib/admin/format";
 import { useMe, useRecord } from "@/lib/admin/hooks";
 import { sourceLabel } from "@/lib/admin/labels";
@@ -33,6 +33,9 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
         </Button>
         <ButtonLink variant="outline" href={`/admin/quotations/new?customerId=${customer.id}`} icon={FileText}>
           New quotation
+        </ButtonLink>
+        <ButtonLink variant="outline" href={`/admin/quotations/new?type=site_visit&customerId=${customer.id}`} icon={MapPin}>
+          Site visit quotation
         </ButtonLink>
         {me?.role !== "sales" && (
           <ButtonLink href={`/admin/invoices/new?customerId=${customer.id}`} icon={ReceiptText}>

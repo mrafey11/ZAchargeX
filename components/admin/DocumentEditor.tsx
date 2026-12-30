@@ -25,9 +25,10 @@ const KINDS = {
   invoice: { path: "/invoices", page: "/admin/invoices", dateField: "dueDate", dateLabel: "Due date", terms: "invoiceTerms" },
 } as const;
 
+/** Drafts from before site visits had their own quotation may still hold one. It is taken out here. */
 const packageOf = (d: QuotationDetail | InvoiceDetail): PackageContent | null =>
   d.packageKey && d.groups && d.chargerKw
-    ? { packageKey: d.packageKey, chargerKw: d.chargerKw, jobDescription: d.jobDescription, groups: d.groups, discountType: d.discountType, discountValue: d.discountValue, taxPercent: d.taxPercent }
+    ? { packageKey: d.packageKey, chargerKw: d.chargerKw, jobDescription: d.jobDescription, groups: d.groups.filter((g) => g.key !== "visit"), discountType: d.discountType, discountValue: d.discountValue, taxPercent: d.taxPercent }
     : null;
 
 /** Creates or edits a quotation or an invoice. A package fills it in, and totals always come from the API. */
@@ -35,14 +36,18 @@ export default function DocumentEditor({
   kind,
   settings,
   existing,
+  siteVisit = existing?.kind === "site_visit",
   initialClient = null,
 }: {
   kind: keyof typeof KINDS;
   settings: Settings;
   existing?: QuotationDetail | InvoiceDetail;
+  /** A document for site visits only: a number of visits at the price in Settings. */
+  siteVisit?: boolean;
   initialClient?: Client | null;
 }) {
   const { path, page, dateField, dateLabel, terms: termsField } = KINDS[kind];
+  const visitPrice = settings.siteVisitPrice;
   const router = useRouter();
   const { data: me } = useMe();
   const { data: catalog } = usePackages();
@@ -56,12 +61,13 @@ export default function DocumentEditor({
   const [date, setDate] = useState(
     existing ? ("validUntil" in existing ? existing.validUntil : existing.dueDate) : addDays(today(), kind === "quotation" ? settings.quotationValidDays : settings.invoiceDueDays)
   );
-  const [terms, setTerms] = useState(existing ? existing.terms : settings[termsField]);
+  const [terms, setTerms] = useState(existing ? existing.terms : settings[siteVisit ? "siteVisitTerms" : termsField]);
+  const [visits, setVisits] = useState(siteVisit && existing ? existing.items[0].quantity : "1");
   const [showQuantities, setShowQuantities] = useState(existing?.showQuantities ?? false);
   const [earthing, setEarthing] = useState<EarthingCheck | null>(existing && "earthingCheck" in existing ? existing.earthingCheck : null);
 
-  // Either a package's content, or the staff's own lines. Null until one is chosen.
-  const [mode, setMode] = useState<"package" | "custom" | null>(existing ? (packageOf(existing) ? "package" : "custom") : null);
+  // Site visits, a package's content, or the staff's own lines. Null until one is chosen.
+  const [mode, setMode] = useState<"site_visit" | "package" | "custom" | null>(siteVisit ? "site_visit" : existing ? (packageOf(existing) ? "package" : "custom") : null);
   const [content, setContent] = useState<PackageContent | null>(existing ? packageOf(existing) : null);
   const [lines, setLines] = useState<Line[]>(() =>
     existing?.items.length ? existing.items.map(({ description, quantity, unitPrice, discountPercent, taxPercent }, key) => ({ key, description, quantity, unitPrice: unitPrice.replace(/\.00$/, ""), discountPercent, taxPercent })) : [blank(0)]
@@ -70,13 +76,16 @@ export default function DocumentEditor({
   const [edited, setEdited] = useState(!!existing);
   const [dateEdited, setDateEdited] = useState(!!existing);
   const [waiting, setWaiting] = useState<Choice | null>(null); // asks before replacing
-  const [notice, setNotice] = useState<string>();
+  const [notice, setNotice] = useState(existing?.groups?.some((g) => g.key === "visit") ? "Site visits are quoted separately now, so the site visit was taken out of this draft. Save to keep that change." : undefined);
   const [filling, setFilling] = useState(false);
   const latest = useRef(0);
 
   const items = lines.map((l) => ({ description: l.description, quantity: l.quantity, unitPrice: l.unitPrice, discountPercent: l.discountPercent || "0", taxPercent: l.taxPercent || "0" }));
   const pack = content && { ...content, discountValue: content.discountValue || "0", taxPercent: content.taxPercent || "0" };
-  const totals = usePreview(mode === "package" ? pack : null, mode === "custom" ? items : null);
+  const totals = usePreview(
+    mode === "package" ? pack : null,
+    mode === "custom" ? items : siteVisit ? [{ description: "Site visit", quantity: /^[1-9]\d*$/.test(visits) ? visits : "", unitPrice: visitPrice, discountPercent: "0", taxPercent: "0" }] : null
+  );
 
   const save = useAction(
     (body: Record<string, unknown>) => (existing ? api.patch<{ id: string }>(`${path}/${existing.id}`, body) : api.post<{ id: string }>(path, body)),
@@ -142,7 +151,7 @@ export default function DocumentEditor({
   };
   const started = useRef(false);
   useEffect(() => {
-    if (started.current || !initialClient || existing) return;
+    if (started.current || !initialClient || existing || siteVisit) return;
     started.current = true;
     fillFrom(initialClient);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the editor opens
@@ -169,7 +178,7 @@ export default function DocumentEditor({
           const f = new FormData(e.currentTarget);
           save.run({
             ...(existing ? {} : client ? { [client.type === "lead" ? "leadId" : "customerId"]: client.id } : newCustomer ? { newCustomer } : {}),
-            ...(mode === "package" ? { package: pack } : { items }),
+            ...(siteVisit ? { siteVisit: { visits: Number(visits) } } : mode === "package" ? { package: pack } : { items }),
             vehicle,
             showQuantities,
             [dateField]: date || undefined,
@@ -206,7 +215,18 @@ export default function DocumentEditor({
             </datalist>
           </Card>
 
-          <Card title="Package">
+          {siteVisit && (
+            <Card title="Site visits">
+              <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+                <Input label="Number of visits" name="siteVisit.visits" type="number" min={1} max={50} value={visits} onChange={(e) => setVisits(e.target.value)} errors={errors} className="w-40" />
+                <p className="pb-2.5 text-muted">
+                  × {money(visitPrice)} per visit{totals && <span className="font-semibold text-ink"> = {money(totals.total)}</span>}
+                </p>
+              </div>
+              <p className="mt-4 text-sm text-muted">Installation, material and earthing are quoted separately, on a package quotation. An admin can change the price per visit in Settings.</p>
+            </Card>
+          )}
+          {!siteVisit && <Card title="Package">
             <PackagePicker
               key={client?.id}
               forDocument
@@ -223,7 +243,7 @@ export default function DocumentEditor({
               </p>
             )}
             {notice && <p className="mt-4 rounded-2xl bg-amber-100 px-4 py-3 text-sm font-medium text-amber-900">{notice}</p>}
-          </Card>
+          </Card>}
 
           {filling && mode === null && <Skeleton className="h-80 rounded-3xl" />}
           {mode === "package" && content && (

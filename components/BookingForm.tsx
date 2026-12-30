@@ -224,7 +224,7 @@ export default function BookingForm({ options }: { options: Options }) {
                     />
                   </Field>
 
-                  <Field id="bk-email" label="Email" optional error={errors.email} icon={<Mail className="h-5 w-5" />} hint="No email? We'll send your quotation on WhatsApp.">
+                  <Field id="bk-email" label="Email" error={errors.email} icon={<Mail className="h-5 w-5" />}>
                     <input
                       id="bk-email"
                       type="email"
@@ -235,7 +235,7 @@ export default function BookingForm({ options }: { options: Options }) {
                       onChange={(e) => update("email", e.target.value)}
                       autoComplete="email"
                       aria-invalid={!!errors.email}
-                      aria-describedby={errors.email ? "bk-email-err" : "bk-email-hint"}
+                      aria-describedby={errors.email ? "bk-email-err" : undefined}
                     />
                   </Field>
 
