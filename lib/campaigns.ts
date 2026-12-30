@@ -11,6 +11,14 @@ export type PublicCampaign = {
   imageUrl: string | null;
 };
 
+/** Offers never compete with the page itself: they are asked for once the browser has nothing better to do. */
+const whenIdle = () =>
+  new Promise<void>((done) => {
+    const wait = () => ("requestIdleCallback" in window ? requestIdleCallback(() => done(), { timeout: 2000 }) : setTimeout(done, 300));
+    if (document.readyState === "complete") wait();
+    else window.addEventListener("load", wait, { once: true });
+  });
+
 // The banner, homepage section and popup share one request, repeated at most once a minute.
 let latest: { at: number; list: Promise<PublicCampaign[]> } | null = null;
 
@@ -18,7 +26,8 @@ function loadActive() {
   if (!latest || Date.now() - latest.at > 60_000) {
     latest = {
       at: Date.now(),
-      list: fetch("/backend/public/campaigns/active", { signal: AbortSignal.timeout(10_000) })
+      list: whenIdle()
+        .then(() => fetch("/backend/public/campaigns/active", { signal: AbortSignal.timeout(10_000) }))
         .then((r) => (r.ok ? (r.json() as Promise<PublicCampaign[]>) : []))
         .catch(() => []), // the website works the same without campaigns
     };
