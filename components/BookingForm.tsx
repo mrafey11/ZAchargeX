@@ -16,6 +16,7 @@ import {
   type BookingInput,
   type Options,
 } from "@/lib/booking";
+import { useEarlyInput, useLoaded } from "@/lib/early-input";
 import { sendPublicForm, useSubmission } from "@/lib/public-form";
 import { Field, FieldError, inputClass } from "@/components/ui/PublicField";
 import ActivePill from "@/components/motion/ActivePill";
@@ -23,6 +24,8 @@ import Magnetic from "@/components/motion/Magnetic";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 
 const empty: BookingInput = { name: "", phone: "", email: "", vehicle: "", vehicleOther: "", chargerKw: "", packageKey: "", deliveryDate: "", area: "", address: "", chargerInterest: "", message: "" };
+
+const FIELDS = Object.keys(empty) as (keyof BookingInput)[];
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; id: string } | { kind: "failed"; message: string };
 
@@ -74,6 +77,8 @@ export default function BookingForm({ options }: { options: Options }) {
     setForm((f) => ({ ...f, [k]: v }));
     setErrors((e) => (e[k] ? { ...e, [k]: undefined } : e));
   }, []);
+  useEarlyInput("bk-", FIELDS, update);
+  const loaded = useLoaded();
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -232,8 +237,9 @@ export default function BookingForm({ options }: { options: Options }) {
       <Magnetic strength={0.15} className="sm:col-span-2">
         <button
           type="submit"
-          disabled={sending}
-          className="group relative mt-2 flex w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-ink px-8 py-5 text-lg font-semibold text-white transition disabled:opacity-70"
+          aria-busy={sending}
+          disabled={sending || !loaded}
+          className="group relative mt-2 flex w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-ink px-8 py-5 text-lg font-semibold text-white transition aria-busy:opacity-70"
         >
           <span className="absolute inset-0 translate-y-full bg-lime transition-transform duration-700 ease-expo group-hover:translate-y-0 group-disabled:translate-y-full" />
           <span className="relative flex items-center gap-3 transition-colors duration-500 group-hover:text-ink">

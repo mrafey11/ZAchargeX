@@ -5,6 +5,7 @@ import { ArrowRight, Check, ChevronDown, Info, LoaderCircle, Mail, MapPin, Messa
 import { AREAS } from "@/lib/booking";
 import { trackCampaign } from "@/lib/campaigns";
 import { scrollToResult } from "@/lib/motion";
+import { useEarlyInput, useLoaded } from "@/lib/early-input";
 import { emailError, isMobile, sendPublicForm, useSubmission } from "@/lib/public-form";
 import { whatsappLink } from "@/lib/site";
 import { Field, inputClass } from "@/components/ui/PublicField";
@@ -37,6 +38,9 @@ export default function EnquiryForm({ slug, title }: { slug: string; title: stri
 
   // Opening the page counts as seeing the campaign, also from a shared link.
   useEffect(() => trackCampaign(slug, "view"), [slug]);
+
+  const loaded = useLoaded();
+  useEarlyInput("eq-", Object.keys(empty) as (keyof Values)[], (name, value) => setForm((f) => ({ ...f, [name]: value })));
 
   const field = (name: keyof Values) => ({
     id: `eq-${name}`,
@@ -133,8 +137,9 @@ export default function EnquiryForm({ slug, title }: { slug: string; title: stri
 
       <button
         type="submit"
-        disabled={sending}
-        className="flex w-full items-center justify-center gap-3 rounded-full bg-ink px-8 py-5 text-lg font-semibold text-white transition-colors duration-300 hover:bg-lime hover:text-ink disabled:opacity-70"
+        aria-busy={sending}
+        disabled={sending || !loaded}
+        className="flex w-full items-center justify-center gap-3 rounded-full bg-ink px-8 py-5 text-lg font-semibold text-white transition-colors duration-300 hover:bg-lime hover:text-ink aria-busy:opacity-70"
       >
         {sending ? (
           <>
