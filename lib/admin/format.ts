@@ -1,5 +1,3 @@
-const TZ = "Asia/Karachi";
-
 /** Money arrives as an exact string and is only ever formatted, never calculated, in the browser. */
 export function money(amount: string): string {
   const negative = amount.startsWith("-");
@@ -8,20 +6,32 @@ export function money(amount: string): string {
   return negative ? `-${text}` : text;
 }
 
-/** For a calendar date (YYYY-MM-DD). */
-export const day = (value: string | null | undefined) =>
-  value ? new Date(`${value}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "–";
+// Written out by hand: asking the browser to format dates takes long on phones, and lists hold many of them.
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const short = (month: number) => (month === 8 ? "Sept" : MONTHS[month].slice(0, 3));
+const text = (d: Date) => `${d.getUTCDate()} ${short(d.getUTCMonth())} ${d.getUTCFullYear()}`;
 
-/** For a moment in time (ISO timestamp), shown in Pakistan time. */
-export const dateTime = (value: string | null | undefined) =>
-  value
-    ? new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: TZ })
-    : "–";
+/** Pakistan is always 5 hours ahead of UTC, so its clock is read with the UTC methods after adding them. */
+const inPakistan = (at: string | number) => new Date(new Date(at).getTime() + 5 * 3_600_000);
 
-export const dateOf = (value: string) => new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
+/** For a calendar date (YYYY-MM-DD): 5 Jan 2026. */
+export const day = (value: string | null | undefined) => (value ? text(new Date(`${value}T00:00:00Z`)) : "–");
+
+/** For a moment in time (ISO timestamp), shown in Pakistan time: 5 Jan 2026, 3:07 pm. */
+export function dateTime(value: string | null | undefined) {
+  if (!value) return "–";
+  const d = inPakistan(value);
+  const hour = d.getUTCHours();
+  return `${text(d)}, ${hour % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, "0")} ${hour < 12 ? "am" : "pm"}`;
+}
+
+export const dateOf = (value: string) => text(inPakistan(value));
+
+/** January, from a calendar date. */
+export const monthOf = (value: string) => MONTHS[Number(value.slice(5, 7)) - 1];
 
 /** Today in Pakistan as YYYY-MM-DD. */
-export const today = () => new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+export const today = () => inPakistan(Date.now()).toISOString().slice(0, 10);
 
 export const sentence = (value: string) => {
   const text = value.replaceAll("_", " ");
@@ -35,4 +45,4 @@ export function addDays(value: string, days: number) {
 }
 
 /** A moment as a value for <input type="datetime-local">, in Pakistan time (always UTC+5). */
-export const localInput = (at: string | number) => new Date(new Date(at).getTime() + 5 * 3_600_000).toISOString().slice(0, 16);
+export const localInput = (at: string | number) => inPakistan(at).toISOString().slice(0, 16);

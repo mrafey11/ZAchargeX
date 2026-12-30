@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { api, query } from "@/lib/admin/api";
@@ -130,6 +130,18 @@ export type Column<T> = {
   desktopOnly?: boolean;
 };
 
+const WIDE = "(min-width: 768px)";
+const useWide = () =>
+  useSyncExternalStore(
+    (changed) => {
+      const media = window.matchMedia(WIDE);
+      media.addEventListener("change", changed);
+      return () => media.removeEventListener("change", changed);
+    },
+    () => window.matchMedia(WIDE).matches,
+    () => true
+  );
+
 /** A table on wide screens and stacked cards on phones. The first column is the row's title. */
 export function DataList<T extends { id: string | number }>({
   result,
@@ -145,6 +157,7 @@ export function DataList<T extends { id: string | number }>({
   empty: { icon: LucideIcon; title: string; text?: string; action?: React.ReactNode };
 }) {
   const { set, all } = useFilters();
+  const wide = useWide();
   const { data: page, error, isPlaceholderData, refetch } = result;
   const filtered = Object.keys(all).some((k) => k !== "page");
   const [first, ...rest] = columns;
@@ -169,9 +182,9 @@ export function DataList<T extends { id: string | number }>({
             </Button>
           </EmptyState>
         ) : (
-          <EmptyState icon={empty.icon} title={empty.title} text={empty.text}>
-            {empty.action}
-          </EmptyState>
+            <EmptyState icon={empty.icon} title={empty.title} text={empty.text}>
+              {empty.action}
+            </EmptyState>
         )}
       </div>
     );
@@ -189,7 +202,8 @@ export function DataList<T extends { id: string | number }>({
   return (
     <div className={`transition-opacity ${isPlaceholderData ? "opacity-60" : ""}`}>
       <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-ink/5">
-        <div className="hidden overflow-x-auto md:block">
+        {wide ? (
+        <div className="overflow-x-auto">
           <table className="w-full text-left text-[15px]">
             <thead>
               <tr className="border-b border-ink/10 text-sm text-muted">
@@ -214,8 +228,8 @@ export function DataList<T extends { id: string | number }>({
             </tbody>
           </table>
         </div>
-
-        <ul className="divide-y divide-ink/8 md:hidden">
+        ) : (
+        <ul className="divide-y divide-ink/8">
           {page.data.map((row) => (
             <li key={row.id} className={`relative p-5 ${clickable}`}>
               <div className="text-base">{title(row)}</div>
@@ -232,6 +246,7 @@ export function DataList<T extends { id: string | number }>({
             </li>
           ))}
         </ul>
+        )}
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-4 text-sm text-muted">

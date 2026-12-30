@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Inbox, Megaphone } from "lucide-react";
-import { dateTime, money, today } from "@/lib/admin/format";
+import { dateTime, money, monthOf, today } from "@/lib/admin/format";
 import { useMe, useRecord } from "@/lib/admin/hooks";
 import { placementLabel, sourceLabel } from "@/lib/admin/labels";
 import type { Dashboard } from "@/lib/admin/types";
@@ -24,7 +24,7 @@ export default function DashboardPage() {
 }
 
 function Overview({ data: { sales, money: cash, quotations } }: { data: Dashboard }) {
-  const month = new Date(`${today()}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
+  const month = monthOf(today());
   return (
     <div className="grid grid-cols-1 gap-5">
       <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">
