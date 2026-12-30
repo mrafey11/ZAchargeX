@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -8,15 +9,17 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/admin/api";
 import { dateOf, dateTime, day, today } from "@/lib/admin/format";
-import { useAction, usePackages, useRecord } from "@/lib/admin/hooks";
+import { useAction, useAssignable, usePackages, useRecord } from "@/lib/admin/hooks";
 import { chargerLabel, LEAD_STATUSES, NOT_SPECIFIED, options, packageLabel, sourceLabel } from "@/lib/admin/labels";
 import type { LeadDetail } from "@/lib/admin/types";
 import { SentEmailRow } from "../DocumentView";
 import { ConfirmDialog } from "../feedback";
 import { FormError, Input, Select, Textarea } from "../form";
-import LeadDialog, { useAssignable } from "../LeadDialog";
 import { LinkedDocuments, LinkedRows } from "../linked";
 import { BackLink, Badge, Button, ButtonLink, Card, Details, EmailLink, Loaded, PageHeader, PhoneLink } from "../ui";
+
+// Downloaded when it is first opened.
+const LeadDialog = dynamic(() => import("../LeadDialog"));
 
 export default function LeadPage() {
   const { id } = useParams<{ id: string }>();

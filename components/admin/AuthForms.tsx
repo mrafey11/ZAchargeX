@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, type FieldErrors } from "@/lib/admin/api";
+import { useLoaded } from "@/lib/early-input";
 import { FormError, Input, PasswordInput } from "./form";
 import { Button } from "./ui";
 
@@ -39,29 +40,39 @@ const TextLink = ({ href, children }: { href: string; children: React.ReactNode 
   </Link>
 );
 
+/** Where to go after signing in: ?next=/admin/leads, plus any filters the link had. Only ever a CRM page, never another site. */
+function nextPage() {
+  const params = new URLSearchParams(window.location.search);
+  const next = params.get("next") ?? "";
+  if (!/^\/admin(\/|$)/.test(next)) return "/admin";
+  params.delete("next");
+  const filters = params.toString();
+  return filters ? `${next}${next.includes("?") ? "&" : "?"}${filters}` : next;
+}
+
+// The address is only read when signing in, so the whole form is part of the page from the start.
 export function LoginForm() {
-  const params = useSearchParams();
+  const loaded = useLoaded();
   const { busy, submit, errors, formError } = useSubmit();
   return (
     <>
       <Title title="Staff sign in" text="Use the account your admin gave you." />
       <form
+        method="post" // never put what was typed into the address
         className="mt-8 space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
           void submit(async () => {
             await api.post("/auth/login", { email: form.get("email"), password: form.get("password") }, { auth: false });
-            const next = params.get("next") ?? "";
-            // Only ever continue to a CRM page, never to another site.
-            window.location.assign(/^\/admin(\/|$)/.test(next) ? next : "/admin");
+            window.location.assign(nextPage());
           });
         }}
       >
         <Input label="Email" name="email" type="email" autoComplete="username" required autoFocus errors={errors} />
         <PasswordInput label="Password" name="password" autoComplete="current-password" required errors={errors} />
         <FormError>{formError}</FormError>
-        <Button type="submit" busy={busy} className="w-full">
+        <Button type="submit" busy={busy} disabled={!loaded} className="w-full">
           Sign in
         </Button>
         <p className="text-center">
@@ -74,6 +85,7 @@ export function LoginForm() {
 
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState("");
+  const loaded = useLoaded();
   const { busy, submit, errors, formError } = useSubmit();
   if (sent) {
     return (
@@ -89,6 +101,7 @@ export function ForgotPasswordForm() {
     <>
       <Title title="Reset your password" text="We'll email you a link to choose a new one." />
       <form
+        method="post" // never put what was typed into the address
         className="mt-8 space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
@@ -101,7 +114,7 @@ export function ForgotPasswordForm() {
       >
         <Input label="Email" name="email" type="email" autoComplete="username" required autoFocus errors={errors} />
         <FormError>{formError}</FormError>
-        <Button type="submit" busy={busy} className="w-full">
+        <Button type="submit" busy={busy} disabled={!loaded} className="w-full">
           Send reset link
         </Button>
         <p className="text-center">
@@ -161,6 +174,7 @@ function NewPasswordForm({ endpoint, title, text, done: doneTitle, incomplete, r
     <>
       <Title title={title} text={text} />
       <form
+        method="post" // never put what was typed into the address
         className="mt-8 space-y-5"
         onSubmit={(e) => {
           e.preventDefault();

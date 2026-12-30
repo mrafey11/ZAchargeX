@@ -139,7 +139,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       <main id="main" className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
         <Suspense fallback={<PageSkeleton />}>
-          {me.data ? <AccessCheck user={me.data}>{children}</AccessCheck> : me.error ? <ErrorState error={me.error} onRetry={() => void me.refetch()} /> : <PageSkeleton />}
+          {/* The page asks for its own data while we still look up who is signed in. The API decides what they may see. */}
+          {me.error && !me.data ? <ErrorState error={me.error} onRetry={() => void me.refetch()} /> : <AccessCheck user={me.data}>{children}</AccessCheck>}
         </Suspense>
       </main>
     </div>
@@ -147,10 +148,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /** A clear message when someone opens a link their role can't use. */
-function AccessCheck({ user, children }: { user: User; children: React.ReactNode }) {
+function AccessCheck({ user, children }: { user: User | undefined; children: React.ReactNode }) {
   const pathname = usePathname();
   const item = NAV.flatMap((g) => g.items).find((i) => i.href !== "/admin" && isCurrent(i.href, pathname));
-  if (item && !item.roles.includes(user.role)) {
+  if (user && item && !item.roles.includes(user.role)) {
     return <EmptyState icon={ShieldAlert} title={`${item.label} isn't available for your role`} text="Ask an admin if you think you should have access." />;
   }
   return children;

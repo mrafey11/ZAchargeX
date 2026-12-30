@@ -2,9 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/admin/api";
-import { useAction, useCars } from "@/lib/admin/hooks";
+import { useAction, useAssignable, useCars } from "@/lib/admin/hooks";
 import { NOT_SPECIFIED, options, SOURCE_OPTIONS } from "@/lib/admin/labels";
 import type { LeadFields } from "@/lib/admin/types";
 import { AREAS, CHARGER_INTERESTS, OTHER_VEHICLE } from "@/lib/booking";
@@ -12,9 +11,6 @@ import { Dialog } from "./feedback";
 import { FormError, Input, Select, Textarea } from "./form";
 import PackagePicker, { type Choice } from "./PackagePicker";
 import { Button } from "./ui";
-
-export const useAssignable = () =>
-  useQuery({ queryKey: ["/users/assignable"], queryFn: ({ signal }) => api.get<{ id: string; fullName: string }[]>("/users/assignable", signal), staleTime: 60_000 });
 
 /** Add a lead, add a booking taken by phone, or correct the details of an existing lead. */
 export default function LeadDialog({ lead, booking = false, onClose }: { lead?: LeadFields; booking?: boolean; onClose: () => void }) {

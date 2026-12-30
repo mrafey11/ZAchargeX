@@ -15,6 +15,7 @@ import { ConfirmDialog } from "./feedback";
 import { Check, FormError, Input, Textarea } from "./form";
 import PackageContentEditor from "./PackageContentEditor";
 import PackagePicker, { type Choice } from "./PackagePicker";
+import TotalRows from "./TotalRows";
 import { Button, Card, Skeleton } from "./ui";
 
 type Line = LineItem & { key: number };
@@ -395,22 +396,4 @@ function usePreview(pack: PackageContent | null, items: LineItem[] | null) {
     retry: false,
   });
   return ready && !preview.error ? preview.data : undefined;
-}
-
-export function TotalRows({ totals, className = "", children }: { totals?: Totals; className?: string; children?: React.ReactNode }) {
-  const row = (label: string, value: string, strong = false) => (
-    <div className={`flex items-baseline justify-between gap-4 ${strong ? "border-t border-ink/10 pt-3 text-xl font-semibold" : ""}`}>
-      <dt className={strong ? "" : "text-muted"}>{label}</dt>
-      <dd className="tabular-nums">{value}</dd>
-    </div>
-  );
-  return (
-    <dl className={`space-y-2.5 ${className}`} aria-live="polite">
-      {row("Subtotal", totals ? money(totals.subtotal) : "–")}
-      {row("Discount", totals ? money(totals.discountTotal) : "–")}
-      {row("Tax", totals ? money(totals.taxTotal) : "–")}
-      {row("Total", totals ? money(totals.total) : "–", true)}
-      {children}
-    </dl>
-  );
 }

@@ -1,14 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Inbox, Plus } from "lucide-react";
 import { dateTime, day, today } from "@/lib/admin/format";
 import { LEAD_STATUSES, NOT_SPECIFIED, options, SOURCE_OPTIONS, sourceLabel } from "@/lib/admin/labels";
+import { useAssignable } from "@/lib/admin/hooks";
 import type { Lead } from "@/lib/admin/types";
 import { DataList, FilterDate, Filters, FilterSelect, useFilters, usePage } from "../data-list";
 import { InstallationCell, InstallationFilters } from "../installation";
-import LeadDialog, { useAssignable } from "../LeadDialog";
 import { Badge, Button, PageHeader } from "../ui";
+
+// Downloaded when it is first opened.
+const LeadDialog = dynamic(() => import("../LeadDialog"));
 
 export default function LeadsPage() {
   const { all } = useFilters();

@@ -1,14 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Inbox, Megaphone } from "lucide-react";
 import { dateTime, money, today } from "@/lib/admin/format";
 import { useMe, useRecord } from "@/lib/admin/hooks";
 import { placementLabel, sourceLabel } from "@/lib/admin/labels";
 import type { Dashboard } from "@/lib/admin/types";
-import CashChart from "../CashChart";
 import { LinkedRows } from "../linked";
-import { Badge, Card, EmptyState, Loaded, PageHeader, Stat } from "../ui";
+import { Badge, Card, EmptyState, Loaded, PageHeader, Skeleton, Stat } from "../ui";
+
+const CashChart = dynamic(() => import("../CashChart"), { loading: () => <Skeleton className="h-[21.25rem]" /> });
 
 export default function DashboardPage() {
   const { data: user } = useMe();

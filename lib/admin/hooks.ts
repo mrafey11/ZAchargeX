@@ -9,6 +9,10 @@ import type { Packages, Settings, User } from "./types";
 
 export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => api.get<{ user: User }>("/auth/me").then((r) => r.user), staleTime: 60_000 });
 
+/** Staff a lead can be given to. */
+export const useAssignable = () =>
+  useQuery({ queryKey: ["/users/assignable"], queryFn: ({ signal }) => api.get<{ id: string; fullName: string }[]>("/users/assignable", signal), staleTime: 60_000 });
+
 /** One record, by its API path. */
 export const useRecord = <T,>(path: string) => useQuery({ queryKey: [path], queryFn: ({ signal }) => api.get<T>(path, signal) });
 

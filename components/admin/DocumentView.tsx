@@ -8,9 +8,9 @@ import { dateTime, money } from "@/lib/admin/format";
 import { useAction } from "@/lib/admin/hooks";
 import { channelLabel, chargerLabel, documentLabel } from "@/lib/admin/labels";
 import type { EmailLog, InvoiceDetail, QuotationDetail, Send, SentEmail } from "@/lib/admin/types";
-import { TotalRows } from "./DocumentEditor";
 import { Dialog, useToast } from "./feedback";
 import { FormError, Input, Textarea } from "./form";
+import TotalRows from "./TotalRows";
 import { Button, Card, EmailBadge, Loaded } from "./ui";
 
 export function DocumentItems({ doc, children }: { doc: QuotationDetail | InvoiceDetail; children?: React.ReactNode }) {
