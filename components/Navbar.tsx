@@ -23,7 +23,14 @@ export default function Navbar() {
   // Hide on scroll down, show on scroll up. React only does work when one of the two changes.
   useEffect(() => {
     let last = window.scrollY;
+    let timer = 0;
+    // Asking for the position during a scroll event makes the browser work out the whole page again,
+    // so it is asked for a few times a second, in between.
     const onScroll = () => {
+      if (!timer) timer = window.setTimeout(check, 90);
+    };
+    const check = () => {
+      timer = 0;
       const y = window.scrollY;
       if (Math.abs(y - last) < 4) return; // ignore a trembling finger
       setScrolled(y > 24);
@@ -31,7 +38,10 @@ export default function Navbar() {
       last = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(timer);
+    };
   }, []);
 
   // Lock scrolling while the mobile menu is open.

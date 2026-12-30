@@ -2,11 +2,28 @@
 
 import { useEffect, useState } from "react";
 import { Zap } from "lucide-react";
-import { DESKTOP_MOTION, getLenis, matches } from "@/lib/motion";
+import { DESKTOP, DESKTOP_MOTION, getLenis, matches } from "@/lib/motion";
 import { refreshScroll } from "@/lib/use-desktop-gsap";
 
 // False for the first page load (the preloader covers that), true for in-app navigations.
 let hasNavigated = false;
+
+/**
+ * On phones the sections further down are skipped at first (content-visibility in globals.css), so the top of the
+ * page is quick. Once the phone has nothing to do they are prepared one at a time, so none of them holds up scrolling.
+ */
+function prepareSections() {
+  if (matches(DESKTOP) || !("requestIdleCallback" in window)) return;
+  let next = 0;
+  const step = () => {
+    const sections = document.querySelectorAll<HTMLElement>("main > section, body > footer");
+    if (next >= sections.length) return;
+    sections[next++].style.contentVisibility = "visible";
+    handle = requestIdleCallback(step);
+  };
+  let handle = requestIdleCallback(step);
+  return () => cancelIdleCallback(handle);
+}
 
 /**
  * Page transition on large screens: a lime curtain lifts away and the new page rises in.
@@ -19,6 +36,8 @@ export default function Template({ children }: { children: React.ReactNode }) {
     hasNavigated = true;
     getLenis()?.scrollTo(0, { immediate: true, force: true });
   }, []);
+
+  useEffect(prepareSections, []);
 
   return (
     <>

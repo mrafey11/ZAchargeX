@@ -114,6 +114,30 @@ html.lenis body {
   --reveal-delay: 0.42s;
 }
 
+/* Phones: a list comes in as one piece, together with the card it is in, and faster. Many small fades slow down scrolling. */
+@media (max-width: 1023px) {
+  .stagger[data-reveal] > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .stagger[data-reveal="wait"] {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  .reveal[data-reveal="in"],
+  .stagger[data-reveal="in"] {
+    transition:
+      opacity 0.45s var(--ease-out-quint),
+      transform 0.55s var(--ease-out-quint);
+  }
+  .reveal .stagger[data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* Soft light. A gradient instead of a blur filter, which phones have to redraw while scrolling. */
 .glow {
   pointer-events: none;
